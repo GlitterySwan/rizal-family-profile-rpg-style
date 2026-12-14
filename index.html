@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Mercado-Rizal Family Chronicles</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Cinzel:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: #1c110a;
+      color: #fdf3dc;
+      font-family: 'VT323', monospace;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-vt {
+      font-family: 'VT323', monospace;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    canvas,
+    #portrait-canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      -ms-interpolation-mode: nearest-neighbor;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Stardew-inspired 16-bit Wooden UI Frame */
+    .stardew-box {
+      background: linear-gradient(180deg, #f7e4bc 0%, #ecd09c 100%);
+      color: #2c180b;
+      border: 4px solid #593116;
+      box-shadow:
+        inset 0 0 0 3px #c68b47,
+        inset 0 0 0 6px #8c5224,
+        0 14px 36px rgba(0, 0, 0, 0.78);
+      border-radius: 10px;
+    }
+
+    .stardew-dark-bar {
+      background: linear-gradient(180deg, #4b2913 0%, #2f180a 100%);
+      border: 3px solid #9e6530;
+      box-shadow: inset 0 0 0 2px #241106, 0 6px 18px rgba(0, 0, 0, 0.65);
+      border-radius: 8px;
+    }
+
+    .pixel-btn {
+      background: linear-gradient(180deg, #f5cd79 0%, #d99b38 100%);
+      color: #2b1507;
+      border: 3px solid #4a250d;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 4px 0 #381b08;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 1px 0 #381b08;
+    }
+
+    .pixel-btn-secondary {
+      background: linear-gradient(180deg, #7c4a25 0%, #563015 100%);
+      color: #fcefd4;
+      border: 3px solid #2b1507;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #1f0e04;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn-secondary:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .pixel-btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1f0e04;
+    }
+
+    /* Stat Bar */
+    .stat-track {
+      background: #cbb07d;
+      border: 2px solid #593116;
+      height: 14px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom thin scrollbar for modal content on small screens */
+    .stardew-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .stardew-scroll::-webkit-scrollbar-track {
+      background: #dec08a;
+      border-radius: 4px;
+    }
+    .stardew-scroll::-webkit-scrollbar-thumb {
+      background: #7c4a25;
+      border-radius: 4px;
+    }
+
+    /* Aligned 2-column grid for the Profile Modal top section */
+    .profile-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 768px) {
+      .profile-top-grid {
+        grid-template-columns: 196px 1fr;
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 205, 121, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 4px 0 #381b08;
+      }
+      50% {
+        box-shadow: 0 0 16px 4px rgba(245, 205, 121, 0.95), inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 4px 0 #381b08;
+      }
+    }
+
+    .tree-complete-glow {
+      animation: pulseGlow 1.8s infinite ease-in-out;
+      background: linear-gradient(180deg, #ffe599 0%, #e5a93b 100%) !important;
+    }
+
+    .char-select-card {
+      background: #fbf0d9;
+      border: 3px solid #8c5224;
+      border-radius: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+
+    .char-select-card:hover {
+      transform: translateY(-2px);
+      border-color: #c68b47;
+    }
+
+    .char-select-card.selected {
+      background: #fff7e2;
+      border-color: #7d261a;
+      box-shadow: 0 0 0 3px #f5cd79, 0 8px 18px rgba(44, 24, 11, 0.35);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-printable,
+      #certificate-printable * {
+        visibility: visible;
+      }
+      #certificate-printable {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 90%;
+        height: fit-content;
+      }
+    }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between">
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 1: ATMOSPHERIC LANDING PAGE                                     -->
+  <!-- ===================================================================== -->
+  <section id="screen-landing" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 text-center">
+    <canvas id="landing-bg-canvas" class="fixed inset-0 w-full h-full -z-10"></canvas>
+
+    <div class="stardew-box max-w-2xl w-full p-6 sm:p-10 relative">
+      <div class="font-pixel text-[9px] sm:text-xs text-[#7d261a] tracking-widest mb-3">
+        CALAMBA, LAGUNA • 19TH CENTURY ARCHIVE
+      </div>
+      <h1 class="font-pixel text-xl sm:text-3xl text-[#261206] leading-snug mb-3">
+        CALAMBA CHRONICLES
+      </h1>
+      <p class="font-cinzel text-lg sm:text-2xl font-extrabold text-[#7d261a] mb-5">
+        The Mercado-Rizal Household
+      </p>
+      <p class="text-lg sm:text-xl text-[#3b1d0b] max-w-lg mx-auto leading-snug mb-7">
+        Step inside the historic <em>Bahay na Bato</em> gallery and meet José Rizal’s parents and ten siblings in chronological birth order.
+      </p>
+
+      <button onclick="goToLoadingScreen()" class="pixel-btn font-pixel text-xs sm:text-sm px-6 py-4 rounded-lg">
+        ▶ ENTER HOUSE
+      </button>
+      
+      <p class="text-lg sm:text-xl text-[#3b1d0b] max-w-lg mx-auto leading-snug mb-7">
+       
+      </p>
+
+      <p class="text-lg sm:text-xl text-[#3b1d0b] max-w-lg mx-auto leading-snug mb-7">
+        Made by: <em>Ivina Blaise E. Militares</em>
+      </p>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 2: COZY PIXEL LOADING SCREEN                                    -->
+  <!-- ===================================================================== -->
+  <section id="screen-loading" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#1c110a] px-4 text-center">
+    <div class="stardew-box max-w-lg w-full p-6 sm:p-8">
+      <div class="font-pixel text-xs sm:text-sm text-[#3b1d0b] mb-4">
+        PREPARING THE GALLERY...
+      </div>
+
+      <div class="w-full h-7 bg-[#cbb07d] border-4 border-[#593116] rounded p-0.5 mb-4 overflow-hidden">
+        <div id="loading-bar-fill" class="h-full bg-[#2e7d32] transition-all duration-100" style="width: 0%;"></div>
+      </div>
+
+      <p id="loading-flavor-text" class="text-lg sm:text-xl text-[#593116] italic min-h-[1.75rem]">
+        Polishing Capiz shell windows...
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 3: CHOOSE YOUR EXPLORER (2 CHOICES ONLY)                        -->
+  <!-- ===================================================================== -->
+  <section id="screen-character" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#1c110a]/95 px-4 py-6 overflow-y-auto">
+    <div class="stardew-box max-w-2xl w-full p-5 sm:p-8 text-center">
+      <div class="font-pixel text-[9px] sm:text-xs text-[#7d261a] mb-2">STEP 1 OF 2</div>
+      <h2 class="font-pixel text-sm sm:text-xl text-[#261206] mb-2">CHOOSE YOUR EXPLORER</h2>
+      <p class="text-lg sm:text-xl text-[#593116] mb-6">Select who you will walk through the 1800s Mercado-Rizal gallery as:</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-left">
+        <!-- Choice A: 19th-Century Ilustrado Scholar -->
+        <div id="char-card-ilustrado" onclick="selectCharacterChoice('ilustrado')" class="char-select-card selected p-4 flex flex-col items-center text-center">
+          <div class="w-24 h-24 rounded-lg bg-[#e6c792] border-4 border-[#593116] mb-3 overflow-hidden flex items-center justify-center">
+            <canvas id="preview-char-ilustrado" width="32" height="32" class="w-full h-full"></canvas>
+          </div>
+          <div class="font-pixel text-[10px] text-[#7d261a] mb-1">OPTION A</div>
+          <h3 class="font-cinzel text-lg sm:text-xl font-extrabold text-[#261206] leading-tight mb-1">
+            19th-Century Ilustrado Scholar
+          </h3>
+          <p class="text-base text-[#4a250d] leading-snug">
+            A young Filipino scholar visiting Calamba in traditional Barong &amp; slacks with a leather-bound notebook.
+          </p>
+        </div>
+
+        <!-- Choice B: Modern Time-Traveling Student -->
+        <div id="char-card-modern" onclick="selectCharacterChoice('modern')" class="char-select-card p-4 flex flex-col items-center text-center">
+          <div class="w-24 h-24 rounded-lg bg-[#e6c792] border-4 border-[#593116] mb-3 overflow-hidden flex items-center justify-center">
+            <canvas id="preview-char-modern" width="32" height="32" class="w-full h-full"></canvas>
+          </div>
+          <div class="font-pixel text-[10px] text-[#2b4c7e] mb-1">OPTION B</div>
+          <h3 class="font-cinzel text-lg sm:text-xl font-extrabold text-[#261206] leading-tight mb-1">
+            Modern Time-Traveling Student
+          </h3>
+          <p class="text-base text-[#4a250d] leading-snug">
+            A contemporary history student stepping back into 1875 Laguna with a backpack and research scroll.
+          </p>
+        </div>
+      </div>
+
+      <button onclick="goToHowToPlay()" class="pixel-btn font-pixel text-xs sm:text-sm px-6 py-3.5 rounded-lg">
+        CONTINUE ▶
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 4: COMPACT "HOW TO PLAY" SCROLL                                 -->
+  <!-- ===================================================================== -->
+  <section id="screen-howtoplay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#1c110a]/90 px-4 py-6">
+    <div class="stardew-box max-w-xl w-full p-5 sm:p-8">
+      <div class="text-center pb-3 mb-4 border-b-2 border-[#8c5224]">
+        <div class="font-pixel text-[9px] text-[#7d261a] mb-1">EXPLORER'S SCROLL</div>
+        <h2 class="font-pixel text-sm sm:text-lg text-[#261206]">HOW TO PLAY</h2>
+      </div>
+
+      <ul class="space-y-3 text-lg sm:text-xl text-[#2c180b] mb-6">
+        <li class="flex items-start gap-3">
+          <span class="font-pixel text-xs text-[#7d261a] mt-1">▶</span>
+          <span><strong>Walk the Hallway:</strong> Use <strong>Arrow Keys / A &amp; D</strong>, the on-screen <strong>◀ ▶</strong> buttons, or <strong>Tap / Click anywhere</strong> on the floor.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="font-pixel text-xs text-[#7d261a] mt-1">?</span>
+          <span><strong>Meet All 13 Family Members:</strong> Walk up to each portrait from parents (#01–#02) down to youngest sibling (#13) and press <strong>SPACE / E</strong> or <strong>Tap them</strong>.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="font-pixel text-xs text-[#2b4c7e] mt-1">!</span>
+          <span><strong>Inspect Artifacts &amp; Finale Quiz:</strong> Examine blue <strong>[ ! ]</strong> historical relics along the wall, use the bottom <strong>JUMP</strong> bar to fast-travel, and open the top-right <strong>☰</strong> menu for the Family Tree, APA References &amp; Finale Quiz.</span>
+        </li>
+      </ul>
+
+      <div class="text-center">
+        <button onclick="enterHallway()" class="pixel-btn font-pixel text-xs sm:text-sm px-6 py-4 rounded-lg">
+          STEP INTO THE HALLWAY ▶
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TOP HUD BAR (COMPACT COUNTER + 3-LINE HAMBURGER DROPDOWN MENU)        -->
+  <!-- ===================================================================== -->
+  <header class="relative z-30 px-3 pt-3 sm:px-5 sm:pt-4 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="stardew-dark-bar px-3 py-2 flex items-center gap-2 pointer-events-auto">
+      <span class="font-pixel text-[9px] sm:text-xs text-[#f5cd79]">CALAMBA, 1875</span>
+    </div>
+
+    <!-- Clean Right HUD: Only "Met: 0 / 13" + 3-Line Hamburger Dropdown -->
+    <div class="relative pointer-events-auto" id="hud-menu-wrapper">
+      <div class="stardew-dark-bar px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="text-base sm:text-lg text-[#f5cd79]">Met:</span>
+          <span id="progress-counter" class="font-pixel text-[11px] sm:text-sm text-white">0 / 13</span>
+        </div>
+
+        <button
+          id="btn-hamburger"
+          onclick="toggleHudDropdown(event)"
+          aria-label="Open Game Menu"
+          aria-expanded="false"
+          class="pixel-btn px-2.5 py-1.5 rounded flex flex-col justify-center items-center gap-[3px] min-w-[34px] min-h-[30px]"
+        >
+          <span class="block w-4 h-[2px] bg-[#2b1507]"></span>
+          <span class="block w-4 h-[2px] bg-[#2b1507]"></span>
+          <span class="block w-4 h-[2px] bg-[#2b1507]"></span>
+        </button>
+      </div>
+
+      <!-- 3-Line Dropdown Menu Panel -->
+      <div
+        id="hud-dropdown-menu"
+        class="hidden absolute right-0 mt-2 w-60 stardew-box p-2.5 space-y-1.5 z-40 shadow-2xl"
+      >
+        <button onclick="closeHudDropdown(); toggleRosterDrawer();" class="w-full text-left pixel-btn font-pixel text-[9px] sm:text-[10px] px-3 py-2 rounded flex items-center justify-between">
+          <span>FAMILY ROSTER</span>
+          <span>▶</span>
+        </button>
+
+        <button id="btn-family-tree" onclick="closeHudDropdown(); openTreeModal('tree');" class="w-full text-left pixel-btn font-pixel text-[9px] sm:text-[10px] px-3 py-2 rounded flex items-center justify-between">
+          <span>TREE &amp; APA REFS</span>
+          <span>▶</span>
+        </button>
+
+        <button onclick="closeHudDropdown(); openQuizModal();" class="w-full text-left pixel-btn font-pixel text-[9px] sm:text-[10px] px-3 py-2 rounded flex items-center justify-between">
+          <span>CALAMBA QUIZ</span>
+          <span>★</span>
+        </button>
+
+        <div class="border-t-2 border-[#8c5224]/50 my-1"></div>
+
+        <button id="btn-timeofday" onclick="cycleTimeOfDay()" class="w-full text-left pixel-btn-secondary font-pixel text-[9px] sm:text-[10px] px-3 py-2 rounded">
+          ☀ MORNING
+        </button>
+
+        <button id="btn-music" onclick="toggleMusic()" class="w-full text-left pixel-btn-secondary font-pixel text-[9px] sm:text-[10px] px-3 py-2 rounded">
+          MUSIC: ON
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()" class="w-full text-left pixel-btn-secondary font-pixel text-[9px] sm:text-[10px] px-3 py-2 rounded">
+          SFX: ON
+        </button>
+
+        <button onclick="closeHudDropdown(); reopenHowToPlay();" class="w-full text-left pixel-btn-secondary font-pixel text-[9px] sm:text-[10px] px-3 py-2 rounded">
+          ? HOW TO PLAY
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN FULLSCREEN PIXEL CANVAS                                          -->
+  <!-- ===================================================================== -->
+  <main class="fixed inset-0 z-10">
+    <canvas id="game-canvas" class="w-full h-full"></canvas>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM QUICK-JUMP MINIMAP & CONTROLS BAR                              -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-20 px-3 pb-3 sm:px-5 sm:pb-4 flex flex-col gap-2 pointer-events-none">
+    <!-- Quick-Jump Minimap Bar (#01 to #13 + Archway) -->
+    <div class="stardew-dark-bar px-2.5 py-1.5 mx-auto max-w-full overflow-x-auto flex items-center gap-1 sm:gap-1.5 pointer-events-auto">
+      <span class="font-pixel text-[8px] sm:text-[9px] text-[#f5cd79] mr-1 shrink-0">JUMP:</span>
+      <div id="minimap-nodes" class="flex items-center gap-1"></div>
+      <button onclick="fastTravelToArchway()" title="Fast-travel to Finale Family Tree Archway" class="font-pixel text-[8px] sm:text-[9px] px-2 py-1 rounded bg-[#7d261a] text-[#f5cd79] border border-[#f5cd79]/60 hover:brightness-110 cursor-pointer shrink-0 ml-0.5">
+        ★ END
+      </button>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <!-- Mobile / On-Screen D-Pad Controls -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="btn-left" class="pixel-btn-secondary font-pixel text-xs px-4 py-3 rounded-lg active:scale-95" aria-label="Walk Left">
+          ◀
+        </button>
+        <button id="btn-right" class="pixel-btn-secondary font-pixel text-xs px-4 py-3 rounded-lg active:scale-95" aria-label="Walk Right">
+          ▶
+        </button>
+      </div>
+
+      <!-- Contextual Action Prompt Pill -->
+      <div id="hud-hint" class="stardew-dark-bar px-4 py-2 text-center text-base sm:text-xl text-[#fcefd4] pointer-events-auto hidden sm:block">
+        Walk right along the hallway to meet the Mercado-Rizal family in birth order →
+      </div>
+
+      <!-- Interact Action Button -->
+      <div class="pointer-events-auto">
+        <button id="btn-interact" onclick="interactNearest()" class="pixel-btn font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-lg opacity-50 cursor-not-allowed" disabled>
+          [ ? ] TALK
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FAMILY ROSTER QUICK-JUMP DRAWER                                       -->
+  <!-- ===================================================================== -->
+  <div id="roster-drawer" class="fixed inset-0 z-30 hidden items-center justify-center bg-black/75 px-4">
+    <div class="stardew-box max-w-3xl w-full p-5 sm:p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-[#8c5224]">
+        <div>
+          <h2 class="font-pixel text-sm sm:text-lg text-[#3b1d0b]">MERCADO-RIZAL FAMILY ROSTER</h2>
+          <p class="text-base sm:text-lg text-[#593116]">Click any family member to walk directly to them or view their profile</p>
+        </div>
+        <button onclick="toggleRosterDrawer()" class="pixel-btn-secondary font-pixel text-xs px-3 py-2 rounded">
+          ✕
+        </button>
+      </div>
+      <div id="roster-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto stardew-scroll pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STARDEW-STYLE FAMILY PROFILE DIALOGUE MODAL                           -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs px-3 sm:px-6 py-4">
+    <div class="stardew-box max-w-3xl w-full p-4 sm:p-7 max-h-[92vh] overflow-y-auto stardew-scroll relative">
+
+      <!-- Top Header Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#8c5224]">
+        <div class="flex items-center gap-2">
+          <span id="modal-order" class="font-pixel text-[10px] sm:text-xs px-2.5 py-1 rounded bg-[#7d261a] text-[#fdf3dc]">
+            #01 • PATRIARCH
+          </span>
+          <span id="modal-years" class="font-pixel text-[10px] sm:text-xs px-2.5 py-1 rounded bg-[#593116] text-[#f5cd79]">
+            1818 – 1898
+          </span>
+        </div>
+
+        <button onclick="closeProfileModal()" class="pixel-btn-secondary font-pixel text-[10px] sm:text-xs px-3 py-1.5 rounded">
+          ESC • CLOSE
+        </button>
+      </div>
+
+      <!-- Aligned 2-Column Top Grid: Portrait Card + Identity & RPG Stats -->
+      <div class="profile-top-grid mb-5">
+        <!-- Left Column: Crisp 32x32 Close-Up Bust Portrait + Nickname + Vital Tag -->
+        <div class="flex flex-col justify-between bg-[#e3c38b] border-2 border-[#8c5224] rounded-lg p-3 shadow-inner">
+          <div class="w-40 h-40 mx-auto rounded-lg bg-[#d6b37a] border-4 border-[#593116] shadow-md overflow-hidden flex items-center justify-center">
+            <canvas id="portrait-canvas" width="32" height="32" class="w-full h-full"></canvas>
+          </div>
+
+          <div class="text-center mt-2.5 pt-2 border-t border-[#8c5224]/40">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-[#7d261a]">Nickname / Pet Name</div>
+            <div id="modal-nickname" class="text-xl font-bold text-[#2c180b] leading-tight">"Don Kikoy"</div>
+          </div>
+
+          <div class="text-center mt-2 bg-[#f5e3be] border border-[#8c5224]/60 rounded px-2 py-1">
+            <div id="modal-vital" class="text-xs sm:text-sm font-bold text-[#4a250d] leading-snug">
+              Patriarch • Married to Teodora
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Name, RPG Class, Stats -->
+        <div class="flex flex-col justify-between">
+          <div>
+            <h2 id="modal-name" class="font-cinzel text-2xl sm:text-3xl font-extrabold text-[#261206] leading-tight">
+              Francisco Engracio Mercado
+            </h2>
+            <p id="modal-role" class="font-pixel text-[10px] sm:text-xs text-[#7d261a] mt-1.5 mb-3 leading-relaxed">
+              CLASS: THE INDUSTRIOUS PATRIARCH &amp; FARMER
+            </p>
+          </div>
+
+          <!-- RPG Attribute Bars -->
+          <div class="bg-[#e3c38b] border-2 border-[#8c5224] rounded-lg p-3.5 space-y-2.5 flex-1 flex flex-col justify-center">
+            <div>
+              <div class="flex items-center justify-between text-base sm:text-lg font-bold mb-1">
+                <span id="stat1-label">Wisdom &amp; Discipline</span>
+                <span id="stat1-val">95 / 100</span>
+              </div>
+              <div class="stat-track">
+                <div id="stat1-bar" class="stat-fill bg-[#2e7d32]" style="width: 95%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-base sm:text-lg font-bold mb-1">
+                <span id="stat2-label">Family Devotion</span>
+                <span id="stat2-val">98 / 100</span>
+              </div>
+              <div class="stat-track">
+                <div id="stat2-bar" class="stat-fill bg-[#b83227]" style="width: 98%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-base sm:text-lg font-bold mb-1">
+                <span id="stat3-label">Influence on José Rizal</span>
+                <span id="stat3-val">96 / 100</span>
+              </div>
+              <div class="stat-track">
+                <div id="stat3-bar" class="stat-fill bg-[#c47f17]" style="width: 96%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historical Biography & Contribution to Rizal -->
+      <div class="bg-[#fbf0d9] border-2 border-[#8c5224] rounded-lg p-4 mb-3.5 space-y-2.5 text-lg sm:text-xl leading-snug">
+        <p id="modal-bio"></p>
+        <p id="modal-impact" class="text-[#5c1d14] font-semibold"></p>
+      </div>
+
+      <!-- Clickable Family Relationship Pills -->
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        <span class="font-pixel text-[9px] text-[#593116]">KEY BONDS:</span>
+        <div id="modal-relations" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 1st-Person Dialogue Quote Box -->
+      <div onclick="finishTypewriterNow()" title="Click to finish dialogue immediately" class="bg-[#3d2110] text-[#fdf3dc] border-2 border-[#9e6530] rounded-lg p-3.5 mb-5 flex items-center gap-3 cursor-pointer hover:border-[#f5cd79] transition">
+        <span class="font-pixel text-sm sm:text-base text-[#f5cd79] self-start mt-0.5 select-none">“</span>
+        <p id="modal-quote" class="text-lg sm:text-xl italic leading-snug flex-1 min-h-[2.8rem]"></p>
+        <span class="font-pixel text-sm sm:text-base text-[#f5cd79] self-end mb-0.5 select-none">”</span>
+      </div>
+
+      <!-- Bottom Modal Navigation -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-2 border-[#8c5224]">
+        <button id="modal-prev-btn" onclick="stepModalMember(-1)" class="pixel-btn-secondary font-pixel text-[10px] sm:text-xs px-3.5 py-2.5 rounded">
+          ◀ PREV
+        </button>
+
+        <button onclick="closeProfileModal()" class="pixel-btn font-pixel text-[10px] sm:text-xs px-5 py-2.5 rounded">
+          RESUME WALKING
+        </button>
+
+        <button id="modal-next-btn" onclick="stepModalMember(1)" class="pixel-btn-secondary font-pixel text-[10px] sm:text-xs px-3.5 py-2.5 rounded">
+          NEXT ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HALLWAY LORE PROP POPUP MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="lore-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs px-4">
+    <div class="stardew-box max-w-lg w-full p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between pb-2.5 mb-3 border-b-2 border-[#8c5224]">
+        <span id="lore-badge" class="font-pixel text-[10px] px-2.5 py-1 rounded bg-[#3b5998] text-white">
+          HALLWAY ARTIFACT
+        </span>
+        <button onclick="closeLoreModal()" class="pixel-btn-secondary font-pixel text-[10px] px-2.5 py-1 rounded">
+          ✕
+        </button>
+      </div>
+      <h3 id="lore-title" class="font-cinzel text-2xl font-extrabold text-[#261206] mb-2">
+        The Moth &amp; The Oil Lamp
+      </h3>
+      <p id="lore-text" class="text-lg sm:text-xl text-[#2c180b] leading-snug mb-4"></p>
+      <div class="text-right">
+        <button onclick="closeLoreModal()" class="pixel-btn font-pixel text-[10px] px-4 py-2 rounded">
+          CONTINUE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FINALE 5-QUESTION CALAMBA CHALLENGE QUIZ & HISTORIAN CERTIFICATE MODAL -->
+  <!-- ===================================================================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs px-3 sm:px-6 py-4">
+    <div class="stardew-box max-w-2xl w-full p-5 sm:p-7 max-h-[92vh] overflow-y-auto stardew-scroll">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-[#8c5224]">
+        <div>
+          <span class="font-pixel text-[9px] px-2 py-0.5 rounded bg-[#7d261a] text-white">FINALE ARCHWAY TRIAL</span>
+          <h2 class="font-pixel text-sm sm:text-lg text-[#3b1d0b] mt-1">THE CALAMBA CHALLENGE</h2>
+        </div>
+        <button onclick="closeQuizModal()" class="pixel-btn-secondary font-pixel text-[10px] px-3 py-1.5 rounded">
+          ESC • CLOSE
+        </button>
+      </div>
+
+      <!-- Quiz Question View -->
+      <div id="quiz-question-view">
+        <div class="flex items-center justify-between text-base sm:text-lg font-bold text-[#593116] mb-2">
+          <span id="quiz-progress-label">Question 1 of 5</span>
+          <span id="quiz-score-label">Score: 0 / 5</span>
+        </div>
+
+        <div class="bg-[#fbf0d9] border-2 border-[#8c5224] rounded-lg p-4 mb-4">
+          <p id="quiz-question-text" class="text-xl sm:text-2xl font-bold text-[#261206] leading-snug"></p>
+        </div>
+
+        <div id="quiz-options-list" class="space-y-2.5 mb-4"></div>
+
+        <div id="quiz-feedback" class="hidden rounded-lg p-3 mb-4 text-lg font-bold"></div>
+
+        <div class="text-right">
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden pixel-btn font-pixel text-xs px-5 py-3 rounded">
+            NEXT QUESTION ▶
+          </button>
+        </div>
+      </div>
+
+      <!-- Certificate Result View -->
+      <div id="quiz-certificate-view" class="hidden text-center">
+        <div id="certificate-printable" class="bg-[#fff9eb] border-4 border-double border-[#7d261a] rounded-xl p-5 sm:p-7 mb-5 shadow-inner">
+          <div class="font-pixel text-[10px] text-[#7d261a] tracking-widest mb-2">
+            REPUBLIC OF THE PHILIPPINES • CALAMBA HERITAGE ARCHIVE
+          </div>
+          <h3 class="font-cinzel text-2xl sm:text-3xl font-extrabold text-[#261206] mb-1">
+            Certificate of Historical Mastery
+          </h3>
+          <p class="text-base sm:text-lg italic text-[#593116] mb-4">
+            Awarded for completing the Mercado-Rizal Household Chronicles
+          </p>
+
+          <div class="my-3 py-2 border-y-2 border-[#c68b47]">
+            <div class="text-xs uppercase tracking-wider text-[#7d261a] font-bold">Bearer &amp; Rank</div>
+            <div id="cert-traveler-title" class="font-cinzel text-xl sm:text-2xl font-extrabold text-[#261206]">
+              19th-Century Ilustrado Scholar
+            </div>
+            <div id="cert-score-badge" class="font-pixel text-xs text-[#2e6f40] mt-1">
+              FINAL SCORE: 5 / 5 • CALAMBA HISTORIAN
+            </div>
+          </div>
+
+          <p class="text-base text-[#4a250d] leading-snug">
+            Successfully documented all thirteen members of the Mercado-Rizal lineage—from Don Francisco Mercado and Doña Teodora Alonso down to Soledad Rizal-Quintero.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="resetQuiz()" class="pixel-btn-secondary font-pixel text-[10px] sm:text-xs px-4 py-3 rounded">
+            ↻ RETAKE QUIZ
+          </button>
+          <button onclick="window.print()" class="pixel-btn font-pixel text-[10px] sm:text-xs px-5 py-3 rounded">
+            🖨 PRINT / SAVE CERTIFICATE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GENEALOGY TREE, COMPLETE STUDY DOSSIER & APA 7TH REFERENCES MODAL     -->
+  <!-- ===================================================================== -->
+  <div id="tree-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs px-3 sm:px-6 py-4">
+    <div class="stardew-box max-w-4xl w-full p-5 sm:p-7 max-h-[90vh] overflow-y-auto stardew-scroll">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#8c5224]">
+        <div>
+          <h2 class="font-pixel text-sm sm:text-lg text-[#3b1d0b]">MERCADO-RIZAL ARCHIVE &amp; REFERENCES</h2>
+          <p class="text-base sm:text-lg text-[#593116]">Switch between the Interactive Family Tree and Complete Study Dossier</p>
+        </div>
+        <button onclick="closeTreeModal()" class="pixel-btn-secondary font-pixel text-[10px] sm:text-xs px-3 py-2 rounded">
+          ESC • CLOSE
+        </button>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button id="tab-btn-tree" onclick="switchArchiveTab('tree')" class="pixel-btn font-pixel text-[10px] px-4 py-2 rounded">
+          1. GENEALOGY TREE
+        </button>
+        <button id="tab-btn-dossier" onclick="switchArchiveTab('dossier')" class="pixel-btn-secondary font-pixel text-[10px] px-4 py-2 rounded">
+          2. COMPLETE STUDY DOSSIER (ALL 13)
+        </button>
+      </div>
+
+      <!-- TAB 1: GENEALOGY TREE VIEW -->
+      <div id="archive-tab-tree">
+        <div class="mb-4">
+          <div class="font-pixel text-[10px] text-center text-[#7d261a] mb-2">THE PARENTS (GENERATION I)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+            <div onclick="jumpFromTree(0)" class="bg-[#fbf0d9] border-2 border-[#7d261a] rounded-lg p-3 text-center cursor-pointer hover:brightness-95 transition">
+              <div class="font-pixel text-[9px] text-[#7d261a]">#01 • FATHER</div>
+              <div class="font-cinzel font-extrabold text-lg text-[#261206]">Francisco Engracio Mercado</div>
+              <div class="text-sm text-[#593116]">"Don Kikoy" (1818–1898)</div>
+            </div>
+            <div onclick="jumpFromTree(1)" class="bg-[#fbf0d9] border-2 border-[#7d261a] rounded-lg p-3 text-center cursor-pointer hover:brightness-95 transition">
+              <div class="font-pixel text-[9px] text-[#7d261a]">#02 • MOTHER</div>
+              <div class="font-cinzel font-extrabold text-lg text-[#261206]">Teodora Alonso Realonda</div>
+              <div class="text-sm text-[#593116]">"Doña Lolay" (1827–1911)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-center my-2">
+          <div class="w-1 h-5 bg-[#7d261a]"></div>
+        </div>
+
+        <div class="mb-6">
+          <div class="font-pixel text-[10px] text-center text-[#7d261a] mb-2">THE ELEVEN CHILDREN (BIRTH ORDER #03 TO #13)</div>
+          <div id="tree-siblings-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: COMPLETE STUDY DOSSIER VIEW (ALL 13 PROFILES EXPANDED FOR GRADING) -->
+      <div id="archive-tab-dossier" class="hidden space-y-3 mb-6"></div>
+
+      <!-- APA 7th Edition References Section -->
+      <div class="bg-[#3d2110] text-[#fdf3dc] border-2 border-[#9e6530] rounded-lg p-4">
+        <h3 class="font-pixel text-xs text-[#f5cd79] mb-2.5">ACADEMIC REFERENCES (APA 7TH EDITION)</h3>
+        <ul class="space-y-2 text-base sm:text-lg leading-snug pl-5 -indent-5">
+          <li>Agoncillo, T. A. (1990). <em>History of the Filipino people</em> (8th ed.). Garotech Publishing.</li>
+          <li>Guerrero, L. M. (1963). <em>The first Filipino: A biography of José Rizal</em>. National Historical Commission.</li>
+          <li>Zaide, G. F., &amp; Zaide, S. M. (2008). <em>Jose Rizal: Life, works, and writings of a genius, writer, scientist, and national hero</em> (2nd ed.). All-Nations Publishing.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GAME ENGINE, PIXEL SPRITE RENDERER & RIZAL FAMILY DATA                -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. COMPLETE RIZAL FAMILY DATASET (PARENTS -> SIBLINGS 1 TO 11)
+    // =========================================================================
+    const FAMILY_MEMBERS = [
+      {
+        id: 1,
+        orderBadge: "#01 • FATHER (PATRIARCH)",
+        shortName: "Don Francisco",
+        fullName: "Francisco Engracio Mercado",
+        nickname: '"Don Kikoy"',
+        vitalTag: "Patriarch • Married to Teodora",
+        years: "1818 – 1898",
+        rpgClass: "THE INDUSTRIOUS PATRIARCH & LANDLORD",
+        stats: [
+          { label: "Work Ethic & Dignity", value: 98 },
+          { label: "Quiet Strength", value: 96 },
+          { label: "Influence on Pepe", value: 95 }
+        ],
+        bio: "Born in Biñan, Laguna, Don Francisco studied Latin and Philosophy at the Colegio de San Jose in Manila before settling in Calamba as a respected tenant-farmer (inquilino) of the Dominican hacienda.",
+        impact: "Role in Rizal's Life: Rizal called him 'a model of fathers.' He built a private library of over 1,000 books for his children and instilled a deep sense of self-respect, hard work, and silent courage.",
+        quote: "Work the land with honest hands, my son, and never bow your head to injustice.",
+        relations: [
+          { targetIndex: 1, label: "Spouse: Doña Teodora" },
+          { targetIndex: 3, label: "Eldest Son: Paciano" },
+          { targetIndex: 8, label: "7th Child: José (Pepe)" }
+        ],
+        appearance: {
+          gender: "male",
+          hairColor: "#4a4a4a",
+          hairStyle: "parted_elder",
+          skin: "#d89c6c",
+          topColor: "#f4efe6",
+          bottomColor: "#232730",
+          accentColor: "#8c6239",
+          prop: "ledger",
+          glasses: false,
+          bustOutfit: "barong_cravat"
+        }
+      },
+      {
+        id: 2,
+        orderBadge: "#02 • MOTHER (MATRIARCH)",
+        shortName: "Doña Teodora",
+        fullName: "Teodora Morales Alonso Realonda",
+        nickname: '"Doña Lolay"',
+        vitalTag: "Matriarch • Pepe's First Teacher",
+        years: "1827 – 1911",
+        rpgClass: "THE FIRST TEACHER & SCHOLAR",
+        stats: [
+          { label: "Intellect & Poetry", value: 99 },
+          { label: "Maternal Sacrifice", value: 100 },
+          { label: "Influence on Pepe", value: 100 }
+        ],
+        bio: "Educated at the Colegio de Santa Rosa in Manila, Doña Teodora was an extraordinarily cultured woman fluent in Spanish, mathematics, literature, and business management.",
+        impact: "Role in Rizal's Life: She was Pepe's very first teacher—teaching him the alphabet at age three, nurturing his love for poetry, and inspiring him to study ophthalmology to cure her failing eyesight.",
+        quote: "Remember the Story of the Moth, Pepe—seek the light of knowledge, even when it carries great peril.",
+        relations: [
+          { targetIndex: 0, label: "Spouse: Don Francisco" },
+          { targetIndex: 8, label: "First Pupil: José (Pepe)" },
+          { targetIndex: 2, label: "Eldest Daughter: Saturnina" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#3b3532",
+          hairStyle: "bun_elder",
+          skin: "#dfa577",
+          topColor: "#f2e6d0",
+          bottomColor: "#4a2518",
+          accentColor: "#b8860b",
+          prop: "book",
+          glasses: true,
+          bustOutfit: "panuelo_gold"
+        }
+      },
+      {
+        id: 3,
+        orderBadge: "#03 • 1ST CHILD (ELDEST)",
+        shortName: "Saturnina",
+        fullName: "Saturnina Rizal-Hidalgo",
+        nickname: '"Ate Neneng"',
+        vitalTag: "1st Child • Married to Manuel Hidalgo",
+        years: "1850 – 1913",
+        rpgClass: "THE SECOND MOTHER & BENEFACTOR",
+        stats: [
+          { label: "Generosity & Care", value: 95 },
+          { label: "Family Leadership", value: 94 },
+          { label: "Support for Pepe", value: 93 }
+        ],
+        bio: "The eldest of the eleven Rizal children, Saturnina married Manuel T. Hidalgo of Tanauan, Batangas, and acted as a second mother to her younger siblings.",
+        impact: "Role in Rizal's Life: Alongside Paciano, she helped finance José's studies in Europe—even pawning her own jewelry when funds ran low—and published Pascual Poblete's Tagalog translation of Noli Me Tángere in 1909.",
+        quote: "Whenever your allowance from Calamba is delayed, Pepe, my ring and my savings are yours.",
+        relations: [
+          { targetIndex: 3, label: "Co-Benefactor: Paciano" },
+          { targetIndex: 8, label: "Brother: José (Pepe)" },
+          { targetIndex: 1, label: "Mother: Doña Teodora" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#1f1612",
+          hairStyle: "bun_classic",
+          skin: "#dfa577",
+          topColor: "#f7ebd2",
+          bottomColor: "#7a2e2e",
+          accentColor: "#e6b84c",
+          prop: "fan",
+          glasses: false,
+          bustOutfit: "panuelo_crimson"
+        }
+      },
+      {
+        id: 4,
+        orderBadge: "#04 • 2ND CHILD (ONLY BROTHER)",
+        shortName: "Paciano",
+        fullName: "Paciano Rizal Mercado",
+        nickname: '"Kuya Paciano"',
+        vitalTag: "2nd Child • Only Brother & General",
+        years: "1851 – 1930",
+        rpgClass: "THE MENTOR & REVOLUTIONARY GENERAL",
+        stats: [
+          { label: "Patriotic Resolve", value: 99 },
+          { label: "Brotherly Sacrifice", value: 100 },
+          { label: "Influence on Pepe", value: 99 }
+        ],
+        bio: "José's older and only brother, Paciano studied at Colegio de San Jose and lived with Father José Burgos until Burgos's martyrdom in 1872. He later became a general in the Philippine Revolution.",
+        impact: "Role in Rizal's Life: Rizal's confidant and second father—he secretly arranged Pepe's departure to Spain in 1882, funded his education, and inspired the noble character Pilosopo Tasio in Noli Me Tángere.",
+        quote: "One of us must stay to care for our aging parents, Pepe—while you go abroad to awaken our nation.",
+        relations: [
+          { targetIndex: 8, label: "Younger Brother: José" },
+          { targetIndex: 2, label: "Eldest Sister: Saturnina" },
+          { targetIndex: 0, label: "Father: Don Francisco" }
+        ],
+        appearance: {
+          gender: "male",
+          hairColor: "#1e1612",
+          hairStyle: "swept_bold",
+          skin: "#cf8f5e",
+          topColor: "#e8dfc8",
+          bottomColor: "#2d3b2e",
+          accentColor: "#9c2b23",
+          prop: "hat",
+          glasses: false,
+          bustOutfit: "general_tunic"
+        }
+      },
+      {
+        id: 5,
+        orderBadge: "#05 • 3RD CHILD",
+        shortName: "Narcisa",
+        fullName: "Narcisa Rizal-Lopez",
+        nickname: '"Ate Sisa"',
+        vitalTag: "3rd Child • Married to Antonino Lopez",
+        years: "1852 – 1939",
+        rpgClass: "THE DEVOTED ARCHIVIST & SEEKER",
+        stats: [
+          { label: "Loyalty & Persistence", value: 97 },
+          { label: "Memory & Wit", value: 94 },
+          { label: "Support for Pepe", value: 95 }
+        ],
+        bio: "A musician and schoolteacher by profession, Narcisa married Antonino Lopez, a teacher from Morong, Rizal. She could recite nearly all of José's poems from memory.",
+        impact: "Role in Rizal's Life: She helped fund Pepe's European studies and tirelessly searched cemeteries across Manila after December 30, 1896, finally finding his unmarked grave at Paco Cemetery and marking it with 'RPJ'.",
+        quote: "They hid your grave without a name, Pepe, so I marked the stone with your initials—RPJ.",
+        relations: [
+          { targetIndex: 8, label: "Brother: José (Pepe)" },
+          { targetIndex: 11, label: "Fellow Keeper: Trinidad" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#1f1612",
+          hairStyle: "bun_classic",
+          skin: "#dfa577",
+          topColor: "#f7ebd2",
+          bottomColor: "#2e4a62",
+          accentColor: "#d4a459",
+          prop: "scroll",
+          glasses: false,
+          bustOutfit: "panuelo_sapphire"
+        }
+      },
+      {
+        id: 6,
+        orderBadge: "#06 • 4TH CHILD",
+        shortName: "Olimpia",
+        fullName: "Olimpia Rizal-Ubaldo",
+        nickname: '"Ate Ypia"',
+        vitalTag: "4th Child • Married to Silvestre Ubaldo",
+        years: "1855 – 1887",
+        rpgClass: "THE CHEERFUL CONFIDANTE",
+        stats: [
+          { label: "Warmth & Humor", value: 94 },
+          { label: "Sisterly Bond", value: 95 },
+          { label: "Support for Pepe", value: 90 }
+        ],
+        bio: "Olimpia married Silvestre Ubaldo, a telegraph operator from Manila. Known for her lively spirit, she frequently corresponded with José while he was studying abroad.",
+        impact: "Role in Rizal's Life: José loved teasing her in letters and confided in her about his early romance with Segunda Katigbak, his sister's classmate at La Concordia College. Her tragic death in 1887 deeply grieved him.",
+        quote: "Write to me often from Madrid, Pepe—and tell me honestly how your heart fares!",
+        relations: [
+          { targetIndex: 8, label: "Confidant: José (Pepe)" },
+          { targetIndex: 7, label: "Sister: Maria" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#241914",
+          hairStyle: "bun_soft",
+          skin: "#e3ab7e",
+          topColor: "#f7ebd2",
+          bottomColor: "#8c4a27",
+          accentColor: "#f2c14e",
+          prop: "letter",
+          glasses: false,
+          bustOutfit: "panuelo_amber"
+        }
+      },
+      {
+        id: 7,
+        orderBadge: "#07 • 5TH CHILD",
+        shortName: "Lucia",
+        fullName: "Lucia Rizal-Herbosa",
+        nickname: '"Ate Lucia"',
+        vitalTag: "5th Child • Married to Mariano Herbosa",
+        years: "1857 – 1919",
+        rpgClass: "THE STEADFAST COMPANION",
+        stats: [
+          { label: "Endurance & Courage", value: 95 },
+          { label: "Family Solidarity", value: 94 },
+          { label: "Support for Pepe", value: 92 }
+        ],
+        bio: "Lucia married Mariano Herbosa of Calamba. When Mariano died of cholera in 1889, Spanish friars cruelly denied him a Christian burial because he was Rizal's brother-in-law.",
+        impact: "Role in Rizal's Life: That injustice fueled Rizal's scathing essay 'Una Profanación' in La Solidaridad. Later, Lucia accompanied José back to Manila from Hong Kong in 1892 and shared in the family's exile.",
+        quote: "Even when they denied my husband a Christian grave to punish you, I stood proud as your sister.",
+        relations: [
+          { targetIndex: 8, label: "Travel Companion: José" },
+          { targetIndex: 4, label: "Sister: Narcisa" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#1f1612",
+          hairStyle: "bun_classic",
+          skin: "#d99d6c",
+          topColor: "#f7ebd2",
+          bottomColor: "#4b385c",
+          accentColor: "#c99b52",
+          prop: "rosary",
+          glasses: false,
+          bustOutfit: "panuelo_violet"
+        }
+      },
+      {
+        id: 8,
+        orderBadge: "#08 • 6TH CHILD",
+        shortName: "Maria",
+        fullName: "Maria Rizal-Cruz",
+        nickname: '"Ate Biang"',
+        vitalTag: "6th Child • Married to Daniel Cruz",
+        years: "1859 – 1945",
+        rpgClass: "THE TRUSTED ADVISER",
+        stats: [
+          { label: "Prudence & Counsel", value: 93 },
+          { label: "Composure", value: 94 },
+          { label: "Support for Pepe", value: 92 }
+        ],
+        bio: "Maria married Daniel Faustino Cruz of Biñan, Laguna. She was the sister closest in age right before José and maintained a deep, lifelong correspondence with him.",
+        impact: "Role in Rizal's Life: It was to Maria that José first confided his plans to marry Josephine Bracken and his dream of establishing a Filipino agricultural colony in North Borneo (Sabah).",
+        quote: "Whatever path you choose in Dapitan, Pepe, know that your family stands beside your decision.",
+        relations: [
+          { targetIndex: 8, label: "Next Sibling: José (Pepe)" },
+          { targetIndex: 5, label: "Sister: Olimpia" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#1f1612",
+          hairStyle: "bun_soft",
+          skin: "#dfa577",
+          topColor: "#f7ebd2",
+          bottomColor: "#2d5a4c",
+          accentColor: "#e0b050",
+          prop: "fan",
+          glasses: false,
+          bustOutfit: "panuelo_emerald"
+        }
+      },
+      {
+        id: 9,
+        orderBadge: "#09 • 7TH CHILD (THE HERO)",
+        shortName: "José (Pepe)",
+        fullName: "José Protasio Rizal Mercado y Alonso Realonda",
+        nickname: '"Pepe"',
+        vitalTag: "7th Child • National Hero & Polymath",
+        years: "1861 – 1896",
+        rpgClass: "THE POLYMATH, NOVELIST & NATIONAL HERO",
+        stats: [
+          { label: "Genius & Polymathy", value: 100 },
+          { label: "Moral Courage", value: 100 },
+          { label: "Love of Country", value: 100 }
+        ],
+        bio: "Born on June 19, 1861 in Calamba, Laguna, José became an ophthalmologist, novelist (Noli Me Tángere and El Filibusterismo), poet, sculptor, linguist, and reformist.",
+        impact: "Heart of the Family: Every sacrifice made by his parents and ten siblings converged in his peaceful crusade for Filipino dignity, culminating in his martyrdom at Bagumbayan on December 30, 1896.",
+        quote: "I have always loved our poor country, and I am sure that I shall love her until my last moment.",
+        relations: [
+          { targetIndex: 3, label: "Mentor: Paciano" },
+          { targetIndex: 9, label: "First Sorrow: Concha" },
+          { targetIndex: 11, label: "Lamp Keeper: Trinidad" }
+        ],
+        appearance: {
+          gender: "male",
+          hairColor: "#17110e",
+          hairStyle: "rizal_part",
+          skin: "#d89c6c",
+          topColor: "#1f242d",
+          bottomColor: "#1f242d",
+          accentColor: "#f5ebd6",
+          prop: "quill",
+          glasses: false,
+          bustOutfit: "european_suit"
+        }
+      },
+      {
+        id: 10,
+        orderBadge: "#10 • 8TH CHILD",
+        shortName: "Concepcion",
+        fullName: "Concepcion Rizal",
+        nickname: '"Concha"',
+        vitalTag: "8th Child • Pepe's First Sorrow",
+        years: "1862 – 1865",
+        rpgClass: "THE BELOVED LITTLE SISTER",
+        stats: [
+          { label: "Innocent Joy", value: 100 },
+          { label: "Childhood Bond", value: 98 },
+          { label: "Memory in Pepe's Heart", value: 96 }
+        ],
+        bio: "Born a year after José, Concepcion was his constant childhood playmate in the Calamba garden. Sadly, she fell gravely ill and passed away at the tender age of three.",
+        impact: "Role in Rizal's Life: Her death was José's 'first sorrow.' In his memoirs, he wrote how he wept bitterly for the first time out of love and grief—awakening his deep empathy for human suffering.",
+        quote: "Even though my time in Calamba was brief, my Kuya Pepe never forgot our childhood laughter.",
+        relations: [
+          { targetIndex: 8, label: "Playmate: Kuya Pepe" },
+          { targetIndex: 1, label: "Mother: Doña Teodora" }
+        ],
+        appearance: {
+          gender: "child",
+          hairColor: "#241914",
+          hairStyle: "child_ribbon",
+          skin: "#e6b287",
+          topColor: "#fff5e4",
+          bottomColor: "#d97b84",
+          accentColor: "#ff6b8b",
+          prop: "flower",
+          glasses: false,
+          bustOutfit: "child_dress"
+        }
+      },
+      {
+        id: 11,
+        orderBadge: "#11 • 9TH CHILD",
+        shortName: "Josefa",
+        fullName: "Josefa Rizal",
+        nickname: '"Ate Panggoy"',
+        vitalTag: "9th Child • Katipunan Women's Leader",
+        years: "1865 – 1945",
+        rpgClass: "THE KATIPUNERA & DEFENDER",
+        stats: [
+          { label: "Fearless Spirit", value: 95 },
+          { label: "Resilience", value: 96 },
+          { label: "Patriotic Duty", value: 94 }
+        ],
+        bio: "Living with epilepsy throughout her life, Josefa remained unmarried and lived together with her sister Trinidad. Far from being held back, she joined the Katipunan women's chapter.",
+        impact: "Role in Rizal's Life: She served as a leader in the Katipunan's women's auxiliary, guarding secret revolutionary documents and keeping her brother's patriotic legacy alive until age 80.",
+        quote: "Illness never stopped me from guarding the secrets of the Katipunan alongside our sisters.",
+        relations: [
+          { targetIndex: 11, label: "Lifelong Companion: Trinidad" },
+          { targetIndex: 8, label: "Brother: José (Pepe)" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#241914",
+          hairStyle: "bun_classic",
+          skin: "#dfa577",
+          topColor: "#f7ebd2",
+          bottomColor: "#6e2c23",
+          accentColor: "#e6b84c",
+          prop: "scroll",
+          glasses: false,
+          bustOutfit: "panuelo_crimson"
+        }
+      },
+      {
+        id: 12,
+        orderBadge: "#12 • 10TH CHILD",
+        shortName: "Trinidad",
+        fullName: "Trinidad Rizal",
+        nickname: '"Ate Trining"',
+        vitalTag: "10th Child • Keeper of Mi Último Adiós",
+        years: "1868 – 1951",
+        rpgClass: "KEEPER OF MI ÚLTIMO ADIÓS",
+        stats: [
+          { label: "Stewardship", value: 99 },
+          { label: "Courage Under Fire", value: 96 },
+          { label: "Historical Legacy", value: 98 }
+        ],
+        bio: "Like Josefa, Trinidad never married and lived a long, active life—becoming the longest-living member of the Rizal family (passing away in 1951 at age 83).",
+        impact: "Role in Rizal's Life: On the eve of his execution (Dec. 29, 1896), José handed her his alcohol cooking lamp (cocinilla) and whispered in English, 'There is something inside'—hiding his farewell poem Mi Último Adiós.",
+        quote: "Inside that little alcohol stove lay Pepe's final poem—a treasure I safeguarded for our people.",
+        relations: [
+          { targetIndex: 8, label: "Entrusted by: José" },
+          { targetIndex: 10, label: "Housemate: Josefa" },
+          { targetIndex: 12, label: "Younger Sister: Soledad" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#241914",
+          hairStyle: "bun_soft",
+          skin: "#dfa577",
+          topColor: "#f7ebd2",
+          bottomColor: "#3a4f66",
+          accentColor: "#f59e0b",
+          prop: "lamp",
+          glasses: false,
+          bustOutfit: "panuelo_lamp"
+        }
+      },
+      {
+        id: 13,
+        orderBadge: "#13 • 11TH CHILD (YOUNGEST)",
+        shortName: "Soledad",
+        fullName: "Soledad Rizal-Quintero",
+        nickname: '"Choleng"',
+        vitalTag: "11th Child • Youngest & Schoolteacher",
+        years: "1870 – 1929",
+        rpgClass: "THE EDUCATOR & YOUNGEST SISTER",
+        stats: [
+          { label: "Teaching Passion", value: 94 },
+          { label: "Independence", value: 93 },
+          { label: "Bond with Pepe", value: 92 }
+        ],
+        bio: "The youngest of the eleven Rizal children, Soledad became an accomplished schoolteacher and later married Pantaleon Quintero of Calamba.",
+        impact: "Role in Rizal's Life: José looked out for her like a protective father—writing her thoughtful letters from Europe praising her work as a teacher and advising her on honor, marriage, and setting a good example.",
+        quote: "Kuya Pepe always reminded me that as a teacher, I must lead by example in both character and wisdom.",
+        relations: [
+          { targetIndex: 8, label: "Protective Brother: José" },
+          { targetIndex: 11, label: "Sister: Trinidad" }
+        ],
+        appearance: {
+          gender: "female",
+          hairColor: "#1f1612",
+          hairStyle: "bun_classic",
+          skin: "#e3ab7e",
+          topColor: "#f7ebd2",
+          bottomColor: "#5c6b3c",
+          accentColor: "#e6b84c",
+          prop: "book",
+          glasses: false,
+          bustOutfit: "panuelo_olive"
+        }
+      }
+    ];
+
+    // Inspectable Historical Lore Artifacts placed in open wall alcoves (zero overlap with NPCs)
+    const HALLWAY_LORE_PROPS = [
+      {
+        x: 575,
+        badge: "CALAMBA ARTIFACT I",
+        title: "The Moth & The Oil Lamp",
+        text: "In this very sala, Doña Teodora read 'El Amigo de los Niños' to young Pepe by the flicker of a coconut-oil lamp. The tale of the young moth drawn fatally toward the flame became Rizal's lifelong metaphor for sacrificing one's life in pursuit of truth and enlightenment."
+      },
+      {
+        x: 1215,
+        badge: "CALAMBA ARTIFACT II",
+        title: "Don Francisco's 1,000-Book Library",
+        text: "Rare for a provincial Filipino household in the 1800s, the Mercado home housed a private library of over 1,000 volumes—ranging from Spanish history and literature to world geography—allowing young José and his siblings to read far beyond colonial schoolbooks."
+      },
+      {
+        x: 2065,
+        badge: "CALAMBA ARTIFACT III",
+        title: "View of Mount Makiling & Laguna de Bay",
+        text: "Through the translucent Capiz-shell windows stood Mount Makiling and the waters of Laguna de Bay. Nature hikes here with his brother Paciano and dog Usman inspired Pepe's earliest poems, sketches, and clay sculptures."
+      }
+    ];
+
+    // 5-Question Finale Quiz Data
+    const CALAMBA_QUIZ = [
+      {
+        question: "Who served as José Rizal's very first teacher, teaching him the alphabet at age three and reading him 'The Story of the Moth'?",
+        options: [
+          "Saturnina Rizal-Hidalgo",
+          "Doña Teodora Alonso Realonda",
+          "Narcisa Rizal-Lopez",
+          "Paciano Rizal Mercado"
+        ],
+        correctIndex: 1,
+        explanation: "Doña Teodora ('Doña Lolay') taught Pepe to read and write at age three and nurtured his love for poetry."
+      },
+      {
+        question: "Which sibling was José's only brother, secretly arranged his departure for Spain in 1882, and inspired Pilosopo Tasio?",
+        options: [
+          "Paciano Rizal Mercado",
+          "Don Francisco Mercado",
+          "Mariano Herbosa",
+          "Silvestre Ubaldo"
+        ],
+        correctIndex: 0,
+        explanation: "Paciano ('Kuya Paciano') acted as Rizal's mentor, benefactor, and second father, later becoming a revolutionary general."
+      },
+      {
+        question: "Which sister received José's alcohol cooking lamp (cocinilla) on December 29, 1896, safeguarding his farewell poem 'Mi Último Adiós'?",
+        options: [
+          "Olimpia Rizal-Ubaldo",
+          "Soledad Rizal-Quintero",
+          "Trinidad Rizal",
+          "Maria Rizal-Cruz"
+        ],
+        correctIndex: 2,
+        explanation: "Trinidad ('Ate Trining') received the alcohol stove where Rizal whispered in English, 'There is something inside.'"
+      },
+      {
+        question: "Whose untimely death at age three in 1865 was remembered by José Rizal as his 'first sorrow'?",
+        options: [
+          "Josefa ('Panggoy')",
+          "Concepcion ('Concha')",
+          "Lucia ('Ate Lucia')",
+          "Saturnina ('Ate Neneng')"
+        ],
+        correctIndex: 1,
+        explanation: "Concepcion ('Concha') was Rizal's constant childhood playmate whose death at age three deeply awakened his empathy."
+      },
+      {
+        question: "Which sister tirelessly searched Manila's cemeteries after Rizal's execution and marked his unmarked grave at Paco Cemetery with 'RPJ'?",
+        options: [
+          "Narcisa Rizal-Lopez",
+          "Soledad Rizal-Quintero",
+          "Josefa Rizal",
+          "Lucia Rizal-Herbosa"
+        ],
+        correctIndex: 0,
+        explanation: "Narcisa ('Ate Sisa') located his secret burial site at Paco Cemetery and placed a marble slab inscribed with his reversed initials, RPJ."
+      }
+    ];
+
+    // Playable Character Options (2 Choices Only: 19th-Century Ilustrado vs Modern Student)
+    const PLAYER_ARCHETYPES = {
+      ilustrado: {
+        label: "19th-Century Ilustrado Scholar",
+        appearance: {
+          gender: "male",
+          hairColor: "#1b120c",
+          skin: "#dfa577",
+          topColor: "#f7f2e7",
+          bottomColor: "#232730",
+          accentColor: "#7d261a",
+          prop: "book",
+          glasses: false,
+          isModern: false
+        }
+      },
+      modern: {
+        label: "Modern Time-Traveling Student",
+        appearance: {
+          gender: "male",
+          hairColor: "#241914",
+          skin: "#e3ab7e",
+          topColor: "#2b4c7e",
+          bottomColor: "#334155",
+          accentColor: "#f59e0b",
+          prop: "scroll",
+          glasses: true,
+          isModern: true
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. PROCEDURAL PIXEL-ART SPRITE & CLOSE-UP BUST PORTRAIT GENERATOR
+    // =========================================================================
+    function drawPixelCharacter(ctx, app, x, y, scale, walkFrame, isFacingLeft, idleOpts = {}) {
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      if (isFacingLeft) {
+        ctx.scale(-scale, scale);
+      } else {
+        ctx.scale(scale, scale);
+      }
+
+      const isChild = app.gender === "child";
+      const yOff = isChild ? 5 : 0;
+      const idleBreath = idleOpts.breath || 0;
+      const bob = walkFrame !== 0 ? (Math.abs(walkFrame) === 1 ? -1 : 0) : idleBreath;
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(24, 12, 4, 0.35)";
+      ctx.fillRect(-7, 29, 14, 3);
+
+      // Modern backpack if modern traveler
+      if (app.isModern) {
+        ctx.fillStyle = "#8b261d";
+        ctx.fillRect(-8, 12 + bob, 3, 7);
+      }
+
+      // Legs / Skirt
+      if (app.gender === "male") {
+        // Solid Waist / Pelvis block connecting torso to legs (eliminates background gap)
+        ctx.fillStyle = app.bottomColor;
+        ctx.fillRect(-4, 19 + bob, 8, 3);
+
+        // Contrasting Leather Belt + Gold Buckle
+        ctx.fillStyle = "#2a180d";
+        ctx.fillRect(-4, 19 + bob, 8, 1);
+        ctx.fillStyle = "#e8b954";
+        ctx.fillRect(-1, 19 + bob, 2, 1);
+
+        // Left & Right Trousers Legs
+        ctx.fillStyle = app.bottomColor;
+        const leftLegY = walkFrame === 1 ? 21 : 22;
+        const rightLegY = walkFrame === -1 ? 21 : 22;
+        ctx.fillRect(-4, leftLegY, 3, 7);
+        ctx.fillRect(1, rightLegY, 3, 7);
+
+        // Shoes
+        ctx.fillStyle = app.isModern ? "#f8fafc" : "#170d07";
+        ctx.fillRect(-5, leftLegY + 6, 4, 2);
+        ctx.fillRect(1, rightLegY + 6, 4, 2);
+      } else {
+        ctx.fillStyle = app.bottomColor;
+        ctx.fillRect(-6, 18 + yOff + bob, 12, 10 - yOff);
+        ctx.fillRect(-7, 22 + yOff + bob, 14, 6 - Math.floor(yOff / 2));
+        ctx.fillStyle = app.accentColor;
+        ctx.fillRect(-7, 26 + bob, 14, 1);
+      }
+
+      // Torso
+      ctx.fillStyle = app.topColor;
+      ctx.fillRect(-5, 11 + yOff + bob, 10, 8 - Math.floor(yOff / 2));
+
+      if (app.gender !== "male") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-6, 11 + yOff + bob, 12, 3);
+        ctx.fillStyle = app.accentColor;
+        ctx.fillRect(-2, 13 + yOff + bob, 4, 2);
+      } else if (app.isModern) {
+        // White tee under open denim/navy jacket
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(-1, 11 + bob, 3, 8);
+      } else {
+        ctx.fillStyle = app.accentColor;
+        ctx.fillRect(-1, 11 + bob, 2, 6);
+      }
+
+      // Arms
+      ctx.fillStyle = app.topColor;
+      const armSwing = walkFrame;
+      ctx.fillRect(-7, 12 + yOff + bob - armSwing, 2, 6 - Math.floor(yOff / 2));
+      ctx.fillRect(5, 12 + yOff + bob + armSwing, 2, 6 - Math.floor(yOff / 2));
+
+      // Hands
+      ctx.fillStyle = app.skin;
+      ctx.fillRect(-7, 17 + Math.floor(yOff / 2) + bob - armSwing, 2, 2);
+      ctx.fillRect(5, 17 + Math.floor(yOff / 2) + bob + armSwing, 2, 2);
+
+      // Head
+      ctx.fillStyle = app.skin;
+      ctx.fillRect(-4, 3 + yOff + bob, 8, 8);
+
+      // Hair
+      ctx.fillStyle = app.hairColor;
+      ctx.fillRect(-5, 2 + yOff + bob, 10, 3);
+      ctx.fillRect(-5, 4 + yOff + bob, 2, 5);
+      if (app.gender !== "male") {
+        ctx.fillRect(-7, 4 + yOff + bob, 3, 4);
+      } else {
+        ctx.fillRect(3, 4 + yOff + bob, 2, 3);
+      }
+
+      // Eyes (with occasional idle blink)
+      if (idleOpts.blink) {
+        ctx.fillStyle = "#8f5630";
+        ctx.fillRect(-1, 7 + yOff + bob, 1, 1);
+        ctx.fillRect(2, 7 + yOff + bob, 1, 1);
+      } else {
+        ctx.fillStyle = "#1a0f08";
+        ctx.fillRect(-1, 6 + yOff + bob, 1, 2);
+        ctx.fillRect(2, 6 + yOff + bob, 1, 2);
+      }
+
+      if (app.glasses) {
+        ctx.fillStyle = app.isModern ? "#1e293b" : "#d4af37";
+        ctx.fillRect(-2, 6 + yOff + bob, 6, 1);
+      }
+
+      drawProp(ctx, app.prop, 6, 15 + Math.floor(yOff / 2) + bob + armSwing);
+      ctx.restore();
+    }
+
+    function drawProp(ctx, prop, px, py) {
+      switch (prop) {
+        case "ledger":
+        case "book":
+          ctx.fillStyle = "#6e2c1e";
+          ctx.fillRect(px, py - 1, 4, 5);
+          ctx.fillStyle = "#fdf3dc";
+          ctx.fillRect(px + 1, py, 2, 3);
+          break;
+        case "fan":
+          ctx.fillStyle = "#f2c14e";
+          ctx.fillRect(px - 1, py - 2, 5, 3);
+          ctx.fillStyle = "#7a2e2e";
+          ctx.fillRect(px, py - 1, 3, 2);
+          break;
+        case "hat":
+          ctx.fillStyle = "#c89d54";
+          ctx.fillRect(px - 1, py, 6, 2);
+          ctx.fillRect(px, py - 2, 4, 2);
+          break;
+        case "scroll":
+        case "letter":
+          ctx.fillStyle = "#f7e4bc";
+          ctx.fillRect(px, py - 1, 4, 4);
+          ctx.fillStyle = "#8b261d";
+          ctx.fillRect(px + 1, py + 1, 2, 1);
+          break;
+        case "quill":
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(px + 1, py - 4, 2, 5);
+          ctx.fillStyle = "#2b180a";
+          ctx.fillRect(px, py, 3, 4);
+          break;
+        case "lamp":
+          ctx.fillStyle = "#b87333";
+          ctx.fillRect(px, py, 4, 4);
+          ctx.fillStyle = "#ffdd57";
+          ctx.fillRect(px + 1, py - 2, 2, 2);
+          break;
+        case "flower":
+          ctx.fillStyle = "#2e7d32";
+          ctx.fillRect(px + 1, py, 1, 4);
+          ctx.fillStyle = "#ff6b8b";
+          ctx.fillRect(px, py - 2, 3, 3);
+          break;
+        case "rosary":
+          ctx.fillStyle = "#d4af37";
+          ctx.fillRect(px + 1, py, 2, 5);
+          break;
+      }
+    }
+
+    function renderCharacterChoicePreviews() {
+      ["ilustrado", "modern"].forEach((key) => {
+        const c = document.getElementById(`preview-char-${key}`);
+        if (!c) return;
+        const pCtx = c.getContext("2d");
+        pCtx.imageSmoothingEnabled = false;
+        pCtx.clearRect(0, 0, 32, 32);
+        pCtx.fillStyle = "#e6c792";
+        pCtx.fillRect(0, 0, 32, 32);
+        drawPixelCharacter(pCtx, PLAYER_ARCHETYPES[key].appearance, 16, 1, 1, 0, false, {});
+      });
+    }
+
+    // =========================================================================
+    // DEDICATED 32x32 STARDEW-STYLE CLOSE-UP BUST PORTRAIT RENDERER (ZERO BLUR)
+    // =========================================================================
+    function renderModalPortrait(member) {
+      const pCanvas = document.getElementById("portrait-canvas");
+      const pCtx = pCanvas.getContext("2d");
+      pCtx.imageSmoothingEnabled = false;
+      pCtx.clearRect(0, 0, 32, 32);
+
+      const app = member.appearance;
+      const isChild = app.gender === "child";
+
+      pCtx.fillStyle = "#d9b478";
+      pCtx.fillRect(0, 0, 32, 32);
+      pCtx.fillStyle = "#e6c792";
+      pCtx.fillRect(4, 2, 4, 28);
+      pCtx.fillRect(14, 2, 4, 28);
+      pCtx.fillRect(24, 2, 4, 28);
+
+      pCtx.fillStyle = "#a67538";
+      pCtx.fillRect(0, 0, 32, 1);
+      pCtx.fillRect(0, 31, 32, 1);
+      pCtx.fillRect(0, 0, 1, 32);
+      pCtx.fillRect(31, 0, 1, 32);
+
+      const shadeSkin = "#b87a4b";
+      const highlightSkin = "#f0be93";
+
+      pCtx.fillStyle = app.hairColor;
+      if (app.gender === "female") {
+        pCtx.fillRect(6, 7, 5, 7);
+        pCtx.fillRect(5, 8, 2, 5);
+        pCtx.fillStyle = "#e6b84c";
+        pCtx.fillRect(7, 7, 2, 2);
+        pCtx.fillStyle = app.hairColor;
+      } else if (isChild) {
+        pCtx.fillRect(8, 10, 16, 11);
+        pCtx.fillStyle = "#ff6b8b";
+        pCtx.fillRect(7, 7, 3, 3);
+        pCtx.fillRect(22, 7, 3, 3);
+        pCtx.fillStyle = app.hairColor;
+      }
+
+      const shoulderY = isChild ? 23 : 21;
+      if (app.bustOutfit === "european_suit") {
+        pCtx.fillStyle = "#1b2028";
+        pCtx.fillRect(4, shoulderY, 24, 32 - shoulderY);
+        pCtx.fillRect(6, shoulderY - 1, 20, 2);
+        pCtx.fillStyle = "#f7f3eb";
+        pCtx.fillRect(12, shoulderY, 8, 9);
+        pCtx.fillRect(13, shoulderY + 9, 6, 2);
+        pCtx.fillStyle = "#111317";
+        pCtx.fillRect(15, shoulderY + 2, 2, 9);
+        pCtx.fillStyle = "#2f3745";
+        pCtx.fillRect(10, shoulderY + 1, 2, 8);
+        pCtx.fillRect(20, shoulderY + 1, 2, 8);
+      } else if (app.bustOutfit === "barong_cravat") {
+        pCtx.fillStyle = "#242830";
+        pCtx.fillRect(4, shoulderY, 24, 32 - shoulderY);
+        pCtx.fillStyle = "#f5efe2";
+        pCtx.fillRect(11, shoulderY, 10, 11);
+        pCtx.fillStyle = "#c9b38c";
+        pCtx.fillRect(13, shoulderY + 2, 1, 8);
+        pCtx.fillRect(18, shoulderY + 2, 1, 8);
+        pCtx.fillStyle = "#4a2511";
+        pCtx.fillRect(14, shoulderY + 1, 4, 2);
+        pCtx.fillRect(15, shoulderY + 3, 2, 4);
+      } else if (app.bustOutfit === "general_tunic") {
+        pCtx.fillStyle = "#2e3d30";
+        pCtx.fillRect(4, shoulderY, 24, 32 - shoulderY);
+        pCtx.fillStyle = "#1f2b21";
+        pCtx.fillRect(11, shoulderY - 1, 10, 3);
+        pCtx.fillStyle = "#d4a441";
+        pCtx.fillRect(15, shoulderY + 3, 2, 2);
+        pCtx.fillRect(15, shoulderY + 7, 2, 2);
+        pCtx.fillStyle = "#8b261d";
+        pCtx.fillRect(7, shoulderY + 2, 3, 9);
+      } else if (isChild) {
+        pCtx.fillStyle = "#d97b84";
+        pCtx.fillRect(6, shoulderY, 20, 32 - shoulderY);
+        pCtx.fillStyle = "#fff7e8";
+        pCtx.fillRect(9, shoulderY, 14, 4);
+        pCtx.fillStyle = "#ffd166";
+        pCtx.fillRect(15, shoulderY + 2, 2, 2);
+      } else {
+        pCtx.fillStyle = app.bottomColor;
+        pCtx.fillRect(4, shoulderY + 2, 24, 32 - (shoulderY + 2));
+        pCtx.fillStyle = "#fbf4e4";
+        pCtx.fillRect(5, shoulderY, 22, 5);
+        pCtx.fillRect(8, shoulderY + 5, 16, 3);
+        pCtx.fillRect(11, shoulderY + 8, 10, 2);
+        pCtx.fillStyle = "#d6c3a1";
+        pCtx.fillRect(9, shoulderY + 4, 5, 1);
+        pCtx.fillRect(18, shoulderY + 4, 5, 1);
+        pCtx.fillStyle = app.accentColor;
+        pCtx.fillRect(15, shoulderY + 5, 2, 2);
+      }
+
+      const headTop = isChild ? 8 : 6;
+      pCtx.fillStyle = shadeSkin;
+      pCtx.fillRect(13, shoulderY - 3, 6, 4);
+      pCtx.fillStyle = app.skin;
+      pCtx.fillRect(14, shoulderY - 3, 4, 3);
+
+      pCtx.fillStyle = app.skin;
+      pCtx.fillRect(10, headTop + 2, 12, 10);
+      pCtx.fillRect(11, headTop + 12, 10, 2);
+      pCtx.fillStyle = highlightSkin;
+      pCtx.fillRect(11, headTop + 7, 2, 2);
+      pCtx.fillRect(19, headTop + 7, 2, 2);
+      pCtx.fillStyle = shadeSkin;
+      pCtx.fillRect(12, headTop + 13, 8, 1);
+
+      pCtx.fillStyle = app.skin;
+      pCtx.fillRect(9, headTop + 6, 1, 3);
+      pCtx.fillRect(22, headTop + 6, 1, 3);
+
+      pCtx.fillStyle = app.hairColor;
+      if (app.hairStyle === "rizal_part") {
+        pCtx.fillRect(10, headTop, 12, 4);
+        pCtx.fillRect(11, headTop - 1, 9, 2);
+        pCtx.fillRect(10, headTop + 3, 2, 4);
+        pCtx.fillRect(20, headTop + 3, 2, 4);
+        pCtx.fillStyle = "#3a2e28";
+        pCtx.fillRect(14, headTop, 1, 3);
+      } else if (app.hairStyle === "parted_elder") {
+        pCtx.fillRect(10, headTop + 1, 12, 3);
+        pCtx.fillRect(10, headTop + 3, 2, 4);
+        pCtx.fillRect(20, headTop + 3, 2, 4);
+        pCtx.fillStyle = "#8c8c8c";
+        pCtx.fillRect(10, headTop + 4, 2, 2);
+        pCtx.fillRect(20, headTop + 4, 2, 2);
+      } else if (app.hairStyle === "swept_bold") {
+        pCtx.fillRect(10, headTop, 12, 4);
+        pCtx.fillRect(10, headTop + 3, 2, 5);
+        pCtx.fillRect(20, headTop + 3, 2, 5);
+      } else if (isChild) {
+        pCtx.fillRect(10, headTop, 12, 4);
+        pCtx.fillRect(12, headTop + 4, 3, 1);
+        pCtx.fillRect(17, headTop + 4, 3, 1);
+      } else {
+        pCtx.fillRect(10, headTop + 1, 12, 3);
+        pCtx.fillRect(10, headTop + 3, 2, 5);
+        pCtx.fillRect(20, headTop + 3, 2, 5);
+        pCtx.fillStyle = app.skin;
+        pCtx.fillRect(15, headTop + 2, 2, 2);
+      }
+
+      const eyeY = headTop + 6;
+      pCtx.fillStyle = app.hairColor;
+      pCtx.fillRect(12, eyeY - 2, 3, 1);
+      pCtx.fillRect(17, eyeY - 2, 3, 1);
+
+      pCtx.fillStyle = "#1c1008";
+      pCtx.fillRect(12, eyeY, 2, 2);
+      pCtx.fillRect(18, eyeY, 2, 2);
+      pCtx.fillStyle = "#ffffff";
+      pCtx.fillRect(12, eyeY, 1, 1);
+      pCtx.fillRect(18, eyeY, 1, 1);
+
+      if (app.glasses) {
+        pCtx.fillStyle = "#c99b3b";
+        pCtx.fillRect(11, eyeY - 1, 4, 1);
+        pCtx.fillRect(17, eyeY - 1, 4, 1);
+        pCtx.fillRect(15, eyeY, 2, 1);
+        pCtx.fillRect(11, eyeY + 2, 4, 1);
+        pCtx.fillRect(17, eyeY + 2, 4, 1);
+      }
+
+      pCtx.fillStyle = shadeSkin;
+      pCtx.fillRect(15, eyeY + 2, 2, 2);
+
+      pCtx.fillStyle = "#8f4938";
+      pCtx.fillRect(14, eyeY + 5, 4, 1);
+      if (isChild || member.id === 6) {
+        pCtx.fillStyle = "#ffffff";
+        pCtx.fillRect(15, eyeY + 5, 2, 1);
+      }
+
+      if (app.prop === "lamp") {
+        pCtx.fillStyle = "#b87333";
+        pCtx.fillRect(24, 25, 5, 5);
+        pCtx.fillStyle = "#ffdd57";
+        pCtx.fillRect(25, 22, 3, 3);
+        pCtx.fillStyle = "#ffffff";
+        pCtx.fillRect(26, 23, 1, 1);
+      } else if (app.prop === "quill") {
+        pCtx.fillStyle = "#ffffff";
+        pCtx.fillRect(25, 21, 2, 6);
+        pCtx.fillRect(26, 20, 2, 3);
+      } else if (app.prop === "book" || app.prop === "ledger") {
+        pCtx.fillStyle = "#6e2c1e";
+        pCtx.fillRect(23, 24, 6, 6);
+        pCtx.fillStyle = "#fdf3dc";
+        pCtx.fillRect(24, 25, 4, 4);
+      }
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API 8-BIT SOUND & KUNDIMAN WALTZ MUSIC-BOX SYNTHESIZER
+    // =========================================================================
+    let soundEnabled = true;
+    let musicEnabled = true;
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicStep = 0;
+
+    // Nostalgic 1800s Kundiman-inspired waltz melody (frequencies in Hz)
+    const KUNDIMAN_NOTES = [
+      329.63, 392.00, 493.88, 523.25, 493.88, 392.00,
+      349.23, 440.00, 523.25, 587.33, 523.25, 440.00,
+      329.63, 392.00, 493.88, 659.25, 587.33, 493.88,
+      440.00, 392.00, 329.63, 293.66, 329.63, 0
+    ];
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playRetroTone(freq, duration = 0.05, type = "square", volume = 0.04) {
+      if (!soundEnabled || !freq) return;
+      try {
+        initAudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function startKundimanMusic() {
+      if (musicTimer) clearInterval(musicTimer);
+      musicTimer = setInterval(() => {
+        if (!musicEnabled || !gameStarted) return;
+        const freq = KUNDIMAN_NOTES[musicStep % KUNDIMAN_NOTES.length];
+        musicStep++;
+        if (freq > 0) {
+          try {
+            initAudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.42);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.44);
+          } catch (e) {}
+        }
+      }, 420);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btn-sound").textContent = soundEnabled ? "SFX: ON" : "SFX: OFF";
+      if (soundEnabled) playRetroTone(520, 0.08, "triangle", 0.06);
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      document.getElementById("btn-music").textContent = musicEnabled ? "MUSIC: ON" : "MUSIC: OFF";
+      if (musicEnabled && gameStarted) {
+        initAudioContext();
+      }
+    }
+
+    // =========================================================================
+    // 4. 4-STAGE ENTRY FLOW (LANDING -> LOADING -> CHARACTER -> HOW TO PLAY)
+    // =========================================================================
+    let selectedArchetypeKey = "ilustrado";
+
+    function renderLandingScene() {
+      const lCanvas = document.getElementById("landing-bg-canvas");
+      if (!lCanvas) return;
+      lCanvas.width = window.innerWidth;
+      lCanvas.height = window.innerHeight;
+      const lCtx = lCanvas.getContext("2d");
+      const w = lCanvas.width;
+      const h = lCanvas.height;
+
+      // Twilight sky gradient
+      const sky = lCtx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#120a1f");
+      sky.addColorStop(0.55, "#3b2338");
+      sky.addColorStop(1, "#7d4329");
+      lCtx.fillStyle = sky;
+      lCtx.fillRect(0, 0, w, h);
+
+      // Pixel stars
+      lCtx.fillStyle = "#fff3c4";
+      for (let i = 0; i < 45; i++) {
+        const sx = (i * 173) % w;
+        const sy = (i * 89) % Math.round(h * 0.5);
+        lCtx.fillRect(sx, sy, i % 3 === 0 ? 3 : 2, i % 3 === 0 ? 3 : 2);
+      }
+
+      // Mount Makiling silhouette
+      lCtx.fillStyle = "#1c1926";
+      lCtx.beginPath();
+      lCtx.moveTo(0, h * 0.72);
+      lCtx.lineTo(w * 0.25, h * 0.42);
+      lCtx.lineTo(w * 0.42, h * 0.49);
+      lCtx.lineTo(w * 0.65, h * 0.38);
+      lCtx.lineTo(w, h * 0.72);
+      lCtx.closePath();
+      lCtx.fill();
+
+      // Bahay na Bato silhouette & glowing warm Capiz windows
+      lCtx.fillStyle = "#170c06";
+      lCtx.fillRect(0, h * 0.68, w, h * 0.32);
+      for (let wx = 40; wx < w - 40; wx += 140) {
+        lCtx.fillStyle = "rgba(255, 214, 112, 0.25)";
+        lCtx.fillRect(wx, h * 0.72, 64, 72);
+      }
+    }
+
+    function goToLoadingScreen() {
+      playRetroTone(523, 0.08, "triangle", 0.06);
+      document.getElementById("screen-landing").classList.add("hidden");
+      const loadEl = document.getElementById("screen-loading");
+      loadEl.classList.remove("hidden");
+      loadEl.classList.add("flex");
+
+      const messages = [
+        "Polishing Capiz shell windows...",
+        "Lighting Trinidad's alcohol lamp...",
+        "Opening Don Francisco's 1,000-book library...",
+        "Arranging family portraits in birth order..."
+      ];
+
+      let pct = 0;
+      const bar = document.getElementById("loading-bar-fill");
+      const textEl = document.getElementById("loading-flavor-text");
+
+      const interval = setInterval(() => {
+        pct += 5;
+        bar.style.width = `${Math.min(100, pct)}%`;
+        const msgIdx = Math.min(messages.length - 1, Math.floor((pct / 100) * messages.length));
+        textEl.textContent = messages[msgIdx];
+
+        if (pct >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            loadEl.classList.add("hidden");
+            loadEl.classList.remove("flex");
+            renderCharacterChoicePreviews();
+            const charEl = document.getElementById("screen-character");
+            charEl.classList.remove("hidden");
+            charEl.classList.add("flex");
+          }, 180);
+        }
+      }, 65);
+    }
+
+    function selectCharacterChoice(key) {
+      selectedArchetypeKey = key;
+      playRetroTone(620, 0.06, "triangle", 0.05);
+      document.getElementById("char-card-ilustrado").classList.toggle("selected", key === "ilustrado");
+      document.getElementById("char-card-modern").classList.toggle("selected", key === "modern");
+      player.appearance = { ...PLAYER_ARCHETYPES[key].appearance };
+    }
+
+    function goToHowToPlay() {
+      playRetroTone(660, 0.08, "triangle", 0.06);
+      document.getElementById("screen-character").classList.add("hidden");
+      document.getElementById("screen-character").classList.remove("flex");
+      const howEl = document.getElementById("screen-howtoplay");
+      howEl.classList.remove("hidden");
+      howEl.classList.add("flex");
+    }
+
+    function enterHallway() {
+      document.getElementById("screen-howtoplay").classList.add("hidden");
+      document.getElementById("screen-howtoplay").classList.remove("flex");
+      gameStarted = true;
+      playRetroTone(784, 0.1, "triangle", 0.07);
+      if (!musicTimer) startKundimanMusic();
+    }
+
+    function reopenHowToPlay() {
+      keys.left = false;
+      keys.right = false;
+      const howEl = document.getElementById("screen-howtoplay");
+      howEl.classList.remove("hidden");
+      howEl.classList.add("flex");
+    }
+
+    function toggleHudDropdown(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById("hud-dropdown-menu");
+      const btn = document.getElementById("btn-hamburger");
+      const isHidden = menu.classList.contains("hidden");
+      if (isHidden) {
+        menu.classList.remove("hidden");
+        btn.setAttribute("aria-expanded", "true");
+        playRetroTone(560, 0.05, "triangle", 0.05);
+      } else {
+        closeHudDropdown();
+      }
+    }
+
+    function closeHudDropdown() {
+      const menu = document.getElementById("hud-dropdown-menu");
+      const btn = document.getElementById("btn-hamburger");
+      if (menu && !menu.classList.contains("hidden")) {
+        menu.classList.add("hidden");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrapper = document.getElementById("hud-menu-wrapper");
+      if (wrapper && !wrapper.contains(e.target)) {
+        closeHudDropdown();
+      }
+    });
+
+    // =========================================================================
+    // 5. GAME STATE, TIME OF DAY & HALLWAY WORLD SETUP
+    // =========================================================================
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const NPC_SPACING = 212;
+    const START_X = 260;
+    const ARCHWAY_X = 3070;
+    const WORLD_WIDTH = 3250;
+
+    // Dynamic Time-of-Day lighting presets
+    const TIME_PRESETS = [
+      {
+        label: "☀ MORNING",
+        skyTop: "#8ecae6",
+        skyBot: "#bde0fe",
+        mountain: "#4d7c6f",
+        field1: "#3a7d44",
+        field2: "#52994a",
+        beamColor: "rgba(255, 236, 179, 0.17)",
+        nightOverlay: "rgba(15, 10, 30, 0)"
+      },
+      {
+        label: "🌇 GOLDEN HOUR",
+        skyTop: "#e07a5f",
+        skyBot: "#f2cc8f",
+        mountain: "#5c475c",
+        field1: "#5e6b34",
+        field2: "#7c853e",
+        beamColor: "rgba(255, 190, 110, 0.24)",
+        nightOverlay: "rgba(65, 25, 10, 0.14)"
+      },
+      {
+        label: "🌙 CANDLELIGHT",
+        skyTop: "#0f172a",
+        skyBot: "#1e293b",
+        mountain: "#172033",
+        field1: "#183326",
+        field2: "#1f4231",
+        beamColor: "rgba(180, 210, 255, 0.09)",
+        nightOverlay: "rgba(12, 8, 24, 0.34)"
+      }
+    ];
+    let timePresetIndex = 0;
+
+    function cycleTimeOfDay() {
+      timePresetIndex = (timePresetIndex + 1) % TIME_PRESETS.length;
+      document.getElementById("btn-timeofday").textContent = TIME_PRESETS[timePresetIndex].label;
+      playRetroTone(540 + timePresetIndex * 80, 0.07, "triangle", 0.05);
+    }
+
+    const DUST_MOTES = Array.from({ length: 42 }, (_, i) => ({
+      x: (i * 83) % WORLD_WIDTH,
+      yOffset: (i * 47) % 240,
+      speedX: 6 + (i % 5) * 2.5,
+      speedY: 4 + (i % 4) * 2,
+      phase: i * 0.9,
+      size: i % 3 === 0 ? 3 : 2
+    }));
+
+    // Footstep dust puffs behind player heels
+    const FOOTSTEP_PUFFS = [];
+
+    const player = {
+      x: 130,
+      targetX: null,
+      speed: 255,
+      facingLeft: false,
+      walkTimer: 0,
+      walkFrame: 0,
+      lastStepIndex: 0,
+      appearance: { ...PLAYER_ARCHETYPES.ilustrado.appearance }
+    };
+
+    const npcs = FAMILY_MEMBERS.map((member, index) => ({
+      member,
+      index,
+      x: START_X + index * NPC_SPACING,
+      visited: false
+    }));
+
+    const keys = { left: false, right: false };
+    let cameraX = 0;
+    let gameStarted = false;
+    let activeModalIndex = null;
+    let nearestNpc = null;
+    let nearestLore = null;
+    let nearArchway = false;
+    let animTime = 0;
+    let lastTimestamp = 0;
+
+    function buildMinimap() {
+      const container = document.getElementById("minimap-nodes");
+      if (!container) return;
+      container.innerHTML = npcs
+        .map(
+          (n) => `
+          <button id="minimap-btn-${n.index}" onclick="fastTravelToNpc(${n.index})" title="#${String(
+            n.member.id
+          ).padStart(2, "0")} ${n.member.fullName}" class="font-pixel text-[8px] sm:text-[9px] px-1.5 py-1 rounded border transition cursor-pointer ${
+            n.visited
+              ? "bg-[#f5cd79] text-[#261206] border-[#fff3c4]"
+              : "bg-[#3b1d0b] text-[#d6b37a] border-[#8c5224] hover:border-[#f5cd79]"
+          }">
+            ${String(n.member.id).padStart(2, "0")}
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function fastTravelToNpc(index) {
+      if (!gameStarted) return;
+      closeProfileModal();
+      closeLoreModal();
+      closeTreeModal();
+      closeQuizModal();
+      player.targetX = npcs[index].x - 26;
+      player.autoOpenNpcIndex = index;
+      player.autoOpenLoreIndex = null;
+      player.autoOpenArchway = false;
+      playRetroTone(480, 0.05, "triangle", 0.04);
+    }
+
+    function fastTravelToArchway() {
+      if (!gameStarted) return;
+      closeProfileModal();
+      closeLoreModal();
+      closeTreeModal();
+      closeQuizModal();
+      player.targetX = ARCHWAY_X - 30;
+      player.autoOpenArchway = true;
+      player.autoOpenNpcIndex = null;
+      player.autoOpenLoreIndex = null;
+      playRetroTone(560, 0.06, "triangle", 0.05);
+    }
+
+    function handleResize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      ctx.imageSmoothingEnabled = false;
+      renderLandingScene();
+    }
+    window.addEventListener("resize", handleResize);
+    handleResize();
+    buildMinimap();
+
+    // =========================================================================
+    // 6. INPUT HANDLING (KEYBOARD, MOUSE CLICK-TO-WALK & TOUCH D-PAD)
+    // =========================================================================
+    window.addEventListener("keydown", (e) => {
+      if (!gameStarted) return;
+
+      if (!document.getElementById("lore-modal").classList.contains("hidden")) {
+        if (e.key === "Escape" || e.key === " " || e.key === "Enter") closeLoreModal();
+        return;
+      }
+
+      if (!document.getElementById("tree-modal").classList.contains("hidden")) {
+        if (e.key === "Escape") closeTreeModal();
+        return;
+      }
+
+      if (!document.getElementById("quiz-modal").classList.contains("hidden")) {
+        if (e.key === "Escape") closeQuizModal();
+        return;
+      }
+
+      if (activeModalIndex !== null) {
+        if (e.key === "Escape") closeProfileModal();
+        else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") stepModalMember(1);
+        else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") stepModalMember(-1);
+        return;
+      }
+
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        keys.left = true;
+        player.targetX = null;
+      }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        keys.right = true;
+        player.targetX = null;
+      }
+      if (e.key === " " || e.key === "e" || e.key === "E" || e.key === "Enter") {
+        e.preventDefault();
+        interactNearest();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+    });
+
+    const btnLeft = document.getElementById("btn-left");
+    const btnRight = document.getElementById("btn-right");
+
+    const bindHold = (btn, dir) => {
+      const start = (e) => {
+        e.preventDefault();
+        keys[dir] = true;
+        player.targetX = null;
+      };
+      const end = (e) => {
+        e.preventDefault();
+        keys[dir] = false;
+      };
+      btn.addEventListener("mousedown", start);
+      btn.addEventListener("mouseup", end);
+      btn.addEventListener("mouseleave", end);
+      btn.addEventListener("touchstart", start, { passive: false });
+      btn.addEventListener("touchend", end, { passive: false });
+    };
+    bindHold(btnLeft, "left");
+    bindHold(btnRight, "right");
+
+    canvas.addEventListener("click", (e) => {
+      if (!gameStarted || activeModalIndex !== null) return;
+      if (!document.getElementById("lore-modal").classList.contains("hidden")) return;
+      if (!document.getElementById("tree-modal").classList.contains("hidden")) return;
+      if (!document.getElementById("quiz-modal").classList.contains("hidden")) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const clickWorldX = e.clientX - rect.left + cameraX;
+
+      if (Math.abs(ARCHWAY_X - clickWorldX) < 58) {
+        if (Math.abs(player.x - ARCHWAY_X) < 85) {
+          openQuizModal();
+        } else {
+          player.targetX = ARCHWAY_X - 30;
+          player.autoOpenArchway = true;
+          player.autoOpenNpcIndex = null;
+          player.autoOpenLoreIndex = null;
+        }
+        return;
+      }
+
+      const clickedNpc = npcs.find((n) => Math.abs(n.x - clickWorldX) < 42);
+      if (clickedNpc) {
+        if (Math.abs(player.x - clickedNpc.x) < 68) {
+          openProfileModal(clickedNpc.index);
+        } else {
+          player.targetX = clickedNpc.x - 28;
+          player.autoOpenNpcIndex = clickedNpc.index;
+          player.autoOpenLoreIndex = null;
+          player.autoOpenArchway = false;
+        }
+        return;
+      }
+
+      const clickedLoreIdx = HALLWAY_LORE_PROPS.findIndex((lp) => Math.abs(lp.x - clickWorldX) < 38);
+      if (clickedLoreIdx !== -1) {
+        const lp = HALLWAY_LORE_PROPS[clickedLoreIdx];
+        if (Math.abs(player.x - lp.x) < 64) {
+          openLoreModal(clickedLoreIdx);
+        } else {
+          player.targetX = lp.x;
+          player.autoOpenLoreIndex = clickedLoreIdx;
+          player.autoOpenNpcIndex = null;
+          player.autoOpenArchway = false;
+        }
+        return;
+      }
+
+      player.targetX = Math.max(85, Math.min(WORLD_WIDTH - 90, clickWorldX));
+      player.autoOpenNpcIndex = null;
+      player.autoOpenLoreIndex = null;
+      player.autoOpenArchway = false;
+    });
+
+    // =========================================================================
+    // 7. UPDATE & RENDER LOOP (1800s BAHAY NA BATO HALLWAY)
+    // =========================================================================
+    function update(dt) {
+      animTime += dt;
+
+      // Update footstep dust puffs
+      for (let i = FOOTSTEP_PUFFS.length - 1; i >= 0; i--) {
+        const p = FOOTSTEP_PUFFS[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.life <= 0) FOOTSTEP_PUFFS.splice(i, 1);
+      }
+
+      if (!gameStarted || activeModalIndex !== null) return;
+      if (!document.getElementById("lore-modal").classList.contains("hidden")) return;
+      if (!document.getElementById("tree-modal").classList.contains("hidden")) return;
+      if (!document.getElementById("quiz-modal").classList.contains("hidden")) return;
+
+      let moveDir = 0;
+      if (keys.left) moveDir -= 1;
+      if (keys.right) moveDir += 1;
+
+      if (moveDir !== 0) {
+        player.x += moveDir * player.speed * dt;
+        player.facingLeft = moveDir < 0;
+        player.autoOpenArchway = false;
+      } else if (player.targetX !== null) {
+        const diff = player.targetX - player.x;
+        if (Math.abs(diff) > 4) {
+          moveDir = Math.sign(diff);
+          player.x += moveDir * player.speed * dt;
+          player.facingLeft = moveDir < 0;
+        } else {
+          player.x = player.targetX;
+          player.targetX = null;
+          if (player.autoOpenNpcIndex !== null && player.autoOpenNpcIndex !== undefined) {
+            const idx = player.autoOpenNpcIndex;
+            player.autoOpenNpcIndex = null;
+            openProfileModal(idx);
+          } else if (player.autoOpenLoreIndex !== null && player.autoOpenLoreIndex !== undefined) {
+            const lIdx = player.autoOpenLoreIndex;
+            player.autoOpenLoreIndex = null;
+            openLoreModal(lIdx);
+          } else if (player.autoOpenArchway) {
+            player.autoOpenArchway = false;
+            openQuizModal();
+          }
+        }
+      }
+
+      player.x = Math.max(85, Math.min(WORLD_WIDTH - 90, player.x));
+
+      if (moveDir !== 0) {
+        player.walkTimer += dt * 9;
+        const stepInt = Math.floor(player.walkTimer);
+        const cycle = stepInt % 4;
+        player.walkFrame = cycle === 0 ? 1 : cycle === 2 ? -1 : 0;
+
+        if (stepInt !== player.lastStepIndex) {
+          player.lastStepIndex = stepInt;
+          if (cycle === 0 || cycle === 2) {
+            playRetroTone(145 + (cycle === 0 ? 15 : 0), 0.025, "triangle", 0.025);
+            FOOTSTEP_PUFFS.push({
+              x: player.x - moveDir * 10,
+              y: 6,
+              vx: -moveDir * 18,
+              vy: -14,
+              life: 0.35
+            });
+          }
+        }
+      } else {
+        player.walkTimer = 0;
+        player.walkFrame = 0;
+      }
+
+      const desiredCam = player.x - canvas.width * 0.38;
+      const maxCam = Math.max(0, WORLD_WIDTH - canvas.width);
+      cameraX += (Math.max(0, Math.min(maxCam, desiredCam)) - cameraX) * Math.min(1, dt * 8);
+
+      let closest = null;
+      let closestDist = 72;
+      for (const npc of npcs) {
+        const dist = Math.abs(player.x - npc.x);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closest = npc;
+        }
+      }
+      nearestNpc = closest;
+
+      let closestLore = null;
+      let closestLoreDist = 56;
+      HALLWAY_LORE_PROPS.forEach((lp, idx) => {
+        const dist = Math.abs(player.x - lp.x);
+        if (dist < closestLoreDist) {
+          closestLoreDist = dist;
+          closestLore = { ...lp, index: idx };
+        }
+      });
+      nearestLore = closestLore;
+
+      nearArchway = !nearestNpc && !nearestLore && Math.abs(player.x - ARCHWAY_X) < 75;
+
+      const interactBtn = document.getElementById("btn-interact");
+      const hudHint = document.getElementById("hud-hint");
+      if (nearestNpc) {
+        interactBtn.disabled = false;
+        interactBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        interactBtn.textContent = `[ ? ] TALK: ${nearestNpc.member.shortName.toUpperCase()}`;
+        hudHint.innerHTML = `Press <strong class="text-[#f5cd79]">SPACE / E</strong> or click <strong class="text-[#f5cd79]">${nearestNpc.member.shortName}</strong> to inspect profile (#${String(nearestNpc.member.id).padStart(2, "0")})`;
+      } else if (nearestLore) {
+        interactBtn.disabled = false;
+        interactBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        interactBtn.textContent = `[ ! ] INSPECT ARTIFACT`;
+        hudHint.innerHTML = `Press <strong class="text-[#f5cd79]">SPACE / E</strong> to examine <strong class="text-[#f5cd79]">${nearestLore.title}</strong>`;
+      } else if (nearArchway) {
+        interactBtn.disabled = false;
+        interactBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        interactBtn.textContent = `[ ★ ] TAKE QUIZ`;
+        hudHint.innerHTML = `Press <strong class="text-[#f5cd79]">SPACE / E</strong> to take the <strong class="text-[#f5cd79]">Calamba Challenge Quiz &amp; Claim Certificate</strong>`;
+      } else {
+        interactBtn.disabled = true;
+        interactBtn.classList.add("opacity-50", "cursor-not-allowed");
+        interactBtn.textContent = "[ ? ] TALK";
+        hudHint.textContent = "Walk right along the Calamba gallery to meet the Mercado-Rizal family in birth order →";
+      }
+    }
+
+    function drawHallwayEnvironment(floorY) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const wallTop = Math.max(64, floorY - 280);
+      const timeTheme = TIME_PRESETS[timePresetIndex];
+
+      ctx.fillStyle = "#221107";
+      ctx.fillRect(0, 0, w, wallTop);
+
+      const wallGrad = ctx.createLinearGradient(0, wallTop, 0, floorY);
+      wallGrad.addColorStop(0, "#63391b");
+      wallGrad.addColorStop(0.55, "#824e28");
+      wallGrad.addColorStop(1, "#4d2b13");
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, wallTop, w, floorY - wallTop);
+
+      const wainscotY = floorY - 82;
+      ctx.fillStyle = "#42220e";
+      ctx.fillRect(0, wainscotY, w, 82);
+      ctx.fillStyle = "#a86c34";
+      ctx.fillRect(0, wainscotY, w, 4);
+
+      const bayWidth = 280;
+      const firstBay = Math.floor(cameraX / bayWidth) * bayWidth;
+
+      for (let bx = firstBay; bx < cameraX + w + bayWidth; bx += bayWidth) {
+        const sx = Math.round(bx - cameraX);
+        const bayIdx = Math.round(bx / bayWidth);
+
+        ctx.fillStyle = "#33190a";
+        ctx.fillRect(sx - 6, 0, 34, wallTop);
+
+        ctx.fillStyle = "#33190a";
+        ctx.fillRect(sx, wallTop, 22, floorY - wallTop);
+        ctx.fillStyle = "#5c3317";
+        ctx.fillRect(sx + 4, wallTop, 6, floorY - wallTop);
+
+        const winX = sx + 46;
+        const winY = wallTop + 24;
+        const winW = 120;
+        const winH = 132;
+
+        ctx.fillStyle = "#2b1407";
+        ctx.fillRect(winX - 6, winY - 6, winW + 12, winH + 12);
+
+        // Sky gradient based on Time of Day
+        const skyGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
+        skyGrad.addColorStop(0, timeTheme.skyTop);
+        skyGrad.addColorStop(1, timeTheme.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(winX, winY, winW, winH);
+
+        if (timePresetIndex === 2) {
+          // Twinkling night stars & crescent moon
+          ctx.fillStyle = "#fff3c4";
+          ctx.fillRect(winX + 18, winY + 14, 2, 2);
+          ctx.fillRect(winX + 82, winY + 20, 2, 2);
+          ctx.fillRect(winX + 98, winY + 12, 8, 8);
+        } else {
+          const cloudShift = Math.round((animTime * 6 + bayIdx * 23) % (winW - 24));
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.fillRect(winX + 8 + cloudShift, winY + 14, 24, 6);
+          ctx.fillRect(winX + 12 + cloudShift, winY + 10, 14, 4);
+        }
+
+        // Mount Makiling silhouette
+        ctx.fillStyle = timeTheme.mountain;
+        ctx.beginPath();
+        ctx.moveTo(winX, winY + 76);
+        ctx.lineTo(winX + 38, winY + 38);
+        ctx.lineTo(winX + 64, winY + 46);
+        ctx.lineTo(winX + 94, winY + 34);
+        ctx.lineTo(winX + winW, winY + 76);
+        ctx.closePath();
+        ctx.fill();
+
+        // Laguna palay fields
+        ctx.fillStyle = timeTheme.field1;
+        ctx.fillRect(winX, winY + 72, winW, 60);
+        ctx.fillStyle = timeTheme.field2;
+        ctx.fillRect(winX, winY + 94, winW, 38);
+
+        // Translucent Capiz-shell lattice overlay
+        ctx.fillStyle = "rgba(255, 248, 228, 0.34)";
+        ctx.fillRect(winX, winY, winW, winH);
+        ctx.strokeStyle = "#4d2912";
+        ctx.lineWidth = 2;
+        for (let gx = winX; gx <= winX + winW; gx += 15) {
+          ctx.beginPath();
+          ctx.moveTo(gx, winY);
+          ctx.lineTo(gx, winY + winH);
+          ctx.stroke();
+        }
+        for (let gy = winY; gy <= winY + winH; gy += 16) {
+          ctx.beginPath();
+          ctx.moveTo(winX, gy);
+          ctx.lineTo(winX + winW, gy);
+          ctx.stroke();
+        }
+
+        // Slanted sunbeam / moonbeam
+        const beamGrad = ctx.createLinearGradient(winX, winY + 20, winX + 70, floorY + 60);
+        beamGrad.addColorStop(0, timeTheme.beamColor);
+        beamGrad.addColorStop(1, "rgba(255, 236, 179, 0.0)");
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(winX, winY + winH);
+        ctx.lineTo(winX + winW, winY + winH);
+        ctx.lineTo(winX + winW + 76, floorY + 65);
+        ctx.lineTo(winX + 52, floorY + 65);
+        ctx.closePath();
+        ctx.fill();
+
+        if (bayIdx % 2 === 1) {
+          const shelfX = sx + 186;
+          const shelfY = wallTop + 44;
+          ctx.fillStyle = "#331808";
+          ctx.fillRect(shelfX, shelfY, 64, floorY - shelfY);
+          ctx.fillStyle = "#4f2710";
+          ctx.fillRect(shelfX + 4, shelfY + 4, 56, floorY - shelfY - 4);
+          const bookColors = ["#8b261d", "#264e36", "#2b4c7e", "#b8860b", "#5c3317"];
+          for (let row = 0; row < 4; row++) {
+            const ry = shelfY + 14 + row * 38;
+            ctx.fillStyle = "#2b1407";
+            ctx.fillRect(shelfX + 4, ry + 26, 56, 4);
+            for (let b = 0; b < 7; b++) {
+              ctx.fillStyle = bookColors[(row + b + bayIdx) % bookColors.length];
+              ctx.fillRect(shelfX + 7 + b * 7, ry + 4, 5, 22);
+            }
+          }
+        } else {
+          const frameX = sx + 194;
+          const frameY = wallTop + 46;
+          ctx.fillStyle = "#d4a441";
+          ctx.fillRect(frameX, frameY, 46, 56);
+          ctx.fillStyle = "#4a2c16";
+          ctx.fillRect(frameX + 4, frameY + 4, 38, 48);
+          ctx.fillStyle = "#d8b47c";
+          ctx.fillRect(frameX + 17, frameY + 14, 12, 12);
+          ctx.fillRect(frameX + 13, frameY + 28, 20, 18);
+
+          const potX = frameX + 12;
+          ctx.fillStyle = "#8c3b2b";
+          ctx.fillRect(potX, floorY - 22, 22, 22);
+          ctx.fillStyle = "#a84c38";
+          ctx.fillRect(potX - 2, floorY - 25, 26, 4);
+          ctx.fillStyle = "#2e7d32";
+          ctx.fillRect(potX + 3, floorY - 38, 16, 13);
+          ctx.fillStyle = "#43a047";
+          ctx.fillRect(potX - 3, floorY - 34, 8, 7);
+          ctx.fillRect(potX + 17, floorY - 34, 8, 7);
+        }
+
+        // Flickering brass candle wall sconce (brighter glow during Golden Hour & Night)
+        const lampX = sx + 11;
+        const lampY = wallTop + 74;
+        const flicker = Math.sin(animTime * 9 + bx) * 2.5;
+        const glowRadius = (timePresetIndex === 2 ? 64 : 44) + flicker;
+        const glow = ctx.createRadialGradient(lampX, lampY, 2, lampX, lampY, glowRadius);
+        glow.addColorStop(0, timePresetIndex === 2 ? "rgba(255, 224, 130, 0.85)" : "rgba(255, 224, 130, 0.65)");
+        glow.addColorStop(1, "rgba(255, 190, 80, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(lampX, lampY, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#b8860b";
+        ctx.fillRect(lampX - 4, lampY + 3, 8, 4);
+        ctx.fillStyle = "#ffdf73";
+        ctx.fillRect(lampX - 3, lampY - 5, 6, 8);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(lampX - 1, lampY - 3, 2, 4);
+      }
+
+      // Grand Carved Narra Entrance Doors at far left
+      const doorX = Math.round(35 - cameraX);
+      if (doorX > -120 && doorX < w + 40) {
+        const doorY = floorY - 195;
+        ctx.fillStyle = "#2b1306";
+        ctx.fillRect(doorX - 8, doorY - 8, 96, 203);
+        ctx.fillStyle = "#542911";
+        ctx.fillRect(doorX, doorY, 38, 195);
+        ctx.fillRect(doorX + 42, doorY, 38, 195);
+        ctx.strokeStyle = "#8c5224";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(doorX + 6, doorY + 12, 26, 72);
+        ctx.strokeRect(doorX + 48, doorY + 12, 26, 72);
+        ctx.strokeRect(doorX + 6, doorY + 102, 26, 78);
+        ctx.strokeRect(doorX + 48, doorY + 102, 26, 78);
+        ctx.fillStyle = "#e6b84c";
+        ctx.fillRect(doorX + 31, doorY + 94, 5, 8);
+        ctx.fillRect(doorX + 44, doorY + 94, 5, 8);
+      }
+
+      // Finale Quiz & Family Tree Archway at far right (x = ARCHWAY_X)
+      const archX = Math.round(ARCHWAY_X - cameraX);
+      if (archX > -140 && archX < w + 140) {
+        const metCount = npcs.filter((n) => n.visited).length;
+        const allMet = metCount === FAMILY_MEMBERS.length;
+        const archY = floorY - 205;
+
+        ctx.fillStyle = "#2b1306";
+        ctx.fillRect(archX - 54, archY - 10, 108, 215);
+        ctx.fillStyle = allMet ? "#b8860b" : "#5e3619";
+        ctx.fillRect(archX - 46, archY, 92, 205);
+        ctx.fillStyle = allMet ? "#2a3d2e" : "#1f1209";
+        ctx.fillRect(archX - 34, archY + 24, 68, 181);
+
+        ctx.fillStyle = allMet ? "#ffe066" : "#d4a441";
+        ctx.fillRect(archX - 42, archY - 4, 84, 20);
+        ctx.fillStyle = "#261206";
+        ctx.font = "bold 8px 'Press Start 2P', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("FINALE QUIZ", archX, archY + 6);
+
+        ctx.fillStyle = allMet ? "#f5cd79" : "#8c6239";
+        ctx.fillRect(archX - 3, archY + 95, 6, 65);
+        ctx.fillRect(archX - 20, archY + 75, 40, 24);
+        ctx.fillRect(archX - 12, archY + 58, 24, 18);
+      }
+
+      // Polished hardwood floorboards
+      const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+      floorGrad.addColorStop(0, "#75411c");
+      floorGrad.addColorStop(0.3, "#5e3214");
+      floorGrad.addColorStop(1, "#331908");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, floorY, w, h - floorY);
+
+      ctx.fillStyle = "#3b1d0b";
+      ctx.fillRect(0, floorY, w, 4);
+      for (let py = floorY + 26; py < h; py += 28) {
+        ctx.fillStyle = "rgba(28, 12, 4, 0.45)";
+        ctx.fillRect(0, py, w, 2);
+      }
+
+      // Crimson & gold woven runner carpet
+      const carpetY = floorY + 16;
+      const carpetH = Math.min(82, h - carpetY - 12);
+      if (carpetH > 20) {
+        ctx.fillStyle = "#7a1f19";
+        ctx.fillRect(0, carpetY, w, carpetH);
+        ctx.fillStyle = "#d9a23b";
+        ctx.fillRect(0, carpetY + 4, w, 3);
+        ctx.fillRect(0, carpetY + carpetH - 7, w, 3);
+      }
+
+      // 3 Inspectable Antique Side Tables / Artifacts in open wall alcoves
+      HALLWAY_LORE_PROPS.forEach((lp, idx) => {
+        const lx = Math.round(lp.x - cameraX);
+        if (lx < -60 || lx > w + 60) return;
+
+        ctx.fillStyle = "#3d1e0c";
+        ctx.fillRect(lx - 18, floorY - 34, 36, 34);
+        ctx.fillStyle = "#6e3b19";
+        ctx.fillRect(lx - 20, floorY - 36, 40, 5);
+
+        if (idx === 0) {
+          ctx.fillStyle = "#c98a36";
+          ctx.fillRect(lx - 5, floorY - 46, 10, 10);
+          ctx.fillStyle = "#ffe066";
+          ctx.fillRect(lx - 2, floorY - 52, 4, 6);
+        } else if (idx === 1) {
+          ctx.fillStyle = "#7a2018";
+          ctx.fillRect(lx - 10, floorY - 42, 20, 6);
+          ctx.fillStyle = "#264e36";
+          ctx.fillRect(lx - 8, floorY - 48, 16, 6);
+        } else {
+          ctx.fillStyle = "#d4a441";
+          ctx.fillRect(lx - 9, floorY - 43, 18, 5);
+        }
+
+        const bob = Math.sin(animTime * 4 + idx) * 3;
+        const isNear = nearestLore && nearestLore.index === idx && !nearestNpc;
+        ctx.fillStyle = isNear ? "#fdf3dc" : "#2b4c7e";
+        ctx.fillRect(lx - 11, floorY - 78 + bob, 22, 18);
+        ctx.strokeStyle = isNear ? "#2b4c7e" : "#fdf3dc";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(lx - 11, floorY - 78 + bob, 22, 18);
+        ctx.fillStyle = isNear ? "#2b4c7e" : "#ffffff";
+        ctx.font = "bold 10px 'Press Start 2P', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("!", lx, floorY - 69 + bob);
+      });
+
+      // Ambient drifting golden dust motes / fireflies
+      DUST_MOTES.forEach((m) => {
+        const mx = Math.round(((m.x + animTime * m.speedX) % WORLD_WIDTH) - cameraX);
+        if (mx < -10 || mx > w + 10) return;
+        const my = Math.round(wallTop + 25 + ((m.yOffset + Math.sin(animTime * 1.6 + m.phase) * 14 + 240) % 235));
+        const alpha = (timePresetIndex === 2 ? 0.45 : 0.25) + (Math.sin(animTime * 2.5 + m.phase) + 1) * 0.22;
+        ctx.fillStyle = `rgba(255, 238, 173, ${alpha.toFixed(2)})`;
+        ctx.fillRect(mx, my, m.size, m.size);
+      });
+
+      // Footstep dust puffs
+      FOOTSTEP_PUFFS.forEach((p) => {
+        const px = Math.round(p.x - cameraX);
+        const py = Math.round(floorY + p.y);
+        ctx.fillStyle = `rgba(247, 228, 188, ${(p.life * 2).toFixed(2)})`;
+        ctx.fillRect(px, py, 4, 4);
+      });
+
+      // Subtle atmospheric tint for Golden Hour or Candlelight Night
+      if (timePresetIndex > 0) {
+        ctx.fillStyle = timeTheme.nightOverlay;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function drawNpcsAndPlayer(floorY) {
+      const w = canvas.width;
+
+      for (const npc of npcs) {
+        const sx = Math.round(npc.x - cameraX);
+        if (sx < -60 || sx > w + 60) continue;
+
+        const isNear = nearestNpc && nearestNpc.index === npc.index;
+        const breath = Math.sin(animTime * 2.4 + npc.index * 1.1) > 0.35 ? -1 : 0;
+        const blinkCycle = (animTime + npc.index * 1.37) % 4.2;
+        const isBlinking = blinkCycle > 4.02;
+
+        drawPixelCharacter(ctx, npc.member.appearance, sx, floorY - 82, 3, 0, true, {
+          breath,
+          blink: isBlinking
+        });
+
+        if (npc.member.id === 12) {
+          const fy = Math.round(Math.sin(animTime * 8) * 2);
+          ctx.fillStyle = "#ffe066";
+          ctx.fillRect(sx - 23, floorY - 46 + fy, 4, 4);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(sx - 22, floorY - 45 + fy, 2, 2);
+        } else if (npc.member.id === 11) {
+          const ny = Math.round((animTime * 14) % 18);
+          ctx.fillStyle = `rgba(255, 232, 163, ${(1 - ny / 18).toFixed(2)})`;
+          ctx.fillRect(sx + 18, floorY - 58 - ny, 3, 6);
+          ctx.fillRect(sx + 16, floorY - 54 - ny, 4, 3);
+        } else if (npc.member.id === 9) {
+          const sy = Math.round((animTime * 12) % 20);
+          ctx.fillStyle = `rgba(255, 224, 102, ${(1 - sy / 20).toFixed(2)})`;
+          ctx.fillRect(sx - 22, floorY - 62 - sy, 3, 3);
+        }
+
+        ctx.font = "bold 14px 'VT323', monospace";
+        const label = `#${String(npc.member.id).padStart(2, "0")} ${npc.member.shortName}`;
+        const textW = ctx.measureText(label).width;
+        ctx.fillStyle = isNear ? "#7d261a" : "rgba(34, 17, 7, 0.85)";
+        ctx.fillRect(sx - textW / 2 - 6, floorY + 12, textW + 12, 20);
+        ctx.strokeStyle = isNear ? "#f5cd79" : "#9e6530";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx - textW / 2 - 6, floorY + 12, textW + 12, 20);
+
+        ctx.fillStyle = "#fdf3dc";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, sx, floorY + 22);
+
+        const bob = Math.sin(animTime * 4.5 + npc.index) * 4;
+        const badgeY = floorY - 106 + bob;
+        const badgeText = npc.visited && !isNear ? "✓" : "?";
+
+        ctx.fillStyle = isNear ? "#f5cd79" : npc.visited ? "#2e6f40" : "#8b261d";
+        ctx.fillRect(sx - 13, badgeY - 11, 26, 22);
+        ctx.strokeStyle = isNear ? "#3b1d0b" : "#fdf3dc";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx - 13, badgeY - 11, 26, 22);
+
+        ctx.fillStyle = isNear ? "#261206" : "#ffffff";
+        ctx.font = "bold 12px 'Press Start 2P', monospace";
+        ctx.fillText(badgeText, sx + 1, badgeY + 1);
+      }
+
+      const px = Math.round(player.x - cameraX);
+      const pBlink = (animTime % 3.8) > 3.65;
+      drawPixelCharacter(ctx, player.appearance, px, floorY - 80, 3, player.walkFrame, player.facingLeft, {
+        blink: pBlink
+      });
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      update(dt);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const floorY = Math.round(canvas.height * 0.72);
+      drawHallwayEnvironment(floorY);
+      drawNpcsAndPlayer(floorY);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 8. UI MODALS, RELATIONSHIP PILLS, QUIZ & COMPLETE STUDY DOSSIER LOGIC
+    // =========================================================================
+    let typewriterTimer = null;
+    let currentFullQuote = "";
+
+    function startTypewriter(text) {
+      if (typewriterTimer) clearInterval(typewriterTimer);
+      currentFullQuote = text;
+      const quoteEl = document.getElementById("modal-quote");
+      quoteEl.textContent = "";
+      let charIndex = 0;
+
+      typewriterTimer = setInterval(() => {
+        if (charIndex < currentFullQuote.length) {
+          quoteEl.textContent += currentFullQuote.charAt(charIndex);
+          if (charIndex % 3 === 0) {
+            playRetroTone(420 + (charIndex % 4) * 45, 0.03, "square", 0.02);
+          }
+          charIndex++;
+        } else {
+          clearInterval(typewriterTimer);
+          typewriterTimer = null;
+        }
+      }, 22);
+    }
+
+    function finishTypewriterNow() {
+      if (typewriterTimer) {
+        clearInterval(typewriterTimer);
+        typewriterTimer = null;
+        document.getElementById("modal-quote").textContent = currentFullQuote;
+      }
+    }
+
+    function interactNearest() {
+      if (nearestNpc) {
+        openProfileModal(nearestNpc.index);
+      } else if (nearestLore) {
+        openLoreModal(nearestLore.index);
+      } else if (nearArchway) {
+        openQuizModal();
+      }
+    }
+
+    function openProfileModal(index) {
+      activeModalIndex = index;
+      keys.left = false;
+      keys.right = false;
+
+      const npc = npcs[index];
+      const m = npc.member;
+
+      playRetroTone(660, 0.08, "triangle", 0.06);
+
+      if (!npc.visited) {
+        npc.visited = true;
+        const metCount = npcs.filter((n) => n.visited).length;
+        document.getElementById("progress-counter").textContent = `${metCount} / ${FAMILY_MEMBERS.length}`;
+        const miniBtn = document.getElementById(`minimap-btn-${index}`);
+        if (miniBtn) {
+          miniBtn.className =
+            "font-pixel text-[8px] sm:text-[9px] px-1.5 py-1 rounded border transition cursor-pointer bg-[#f5cd79] text-[#261206] border-[#fff3c4]";
+        }
+        if (metCount === FAMILY_MEMBERS.length) {
+          document.getElementById("btn-family-tree").classList.add("tree-complete-glow");
+        }
+      }
+
+      document.getElementById("modal-order").textContent = m.orderBadge;
+      document.getElementById("modal-years").textContent = m.years;
+      document.getElementById("modal-name").textContent = m.fullName;
+      document.getElementById("modal-nickname").textContent = m.nickname;
+      document.getElementById("modal-vital").textContent = m.vitalTag;
+      document.getElementById("modal-role").textContent = `CLASS: ${m.rpgClass}`;
+
+      document.getElementById("stat1-label").textContent = m.stats[0].label;
+      document.getElementById("stat1-val").textContent = `${m.stats[0].value} / 100`;
+      document.getElementById("stat1-bar").style.width = `${m.stats[0].value}%`;
+
+      document.getElementById("stat2-label").textContent = m.stats[1].label;
+      document.getElementById("stat2-val").textContent = `${m.stats[1].value} / 100`;
+      document.getElementById("stat2-bar").style.width = `${m.stats[1].value}%`;
+
+      document.getElementById("stat3-label").textContent = m.stats[2].label;
+      document.getElementById("stat3-val").textContent = `${m.stats[2].value} / 100`;
+      document.getElementById("stat3-bar").style.width = `${m.stats[2].value}%`;
+
+      document.getElementById("modal-bio").textContent = m.bio;
+      document.getElementById("modal-impact").textContent = m.impact;
+
+      // Render Clickable Family Relationship Pills
+      const relContainer = document.getElementById("modal-relations");
+      relContainer.innerHTML = (m.relations || [])
+        .map(
+          (r) => `
+          <button onclick="jumpFromRelation(${r.targetIndex})" class="text-sm sm:text-base font-bold px-2.5 py-0.5 rounded bg-[#e3c38b] hover:bg-[#f5cd79] text-[#3b1d0b] border border-[#8c5224] cursor-pointer transition">
+            → ${r.label}
+          </button>
+        `
+        )
+        .join("");
+
+      const prevBtn = document.getElementById("modal-prev-btn");
+      const nextBtn = document.getElementById("modal-next-btn");
+      prevBtn.disabled = index === 0;
+      prevBtn.style.opacity = index === 0 ? "0.45" : "1";
+      nextBtn.disabled = index === FAMILY_MEMBERS.length - 1;
+      nextBtn.style.opacity = index === FAMILY_MEMBERS.length - 1 ? "0.45" : "1";
+
+      renderModalPortrait(m);
+      startTypewriter(m.quote);
+
+      const modal = document.getElementById("profile-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function jumpFromRelation(targetIndex) {
+      player.x = npcs[targetIndex].x - 28;
+      openProfileModal(targetIndex);
+    }
+
+    function closeProfileModal() {
+      finishTypewriterNow();
+      activeModalIndex = null;
+      const modal = document.getElementById("profile-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function openLoreModal(idx) {
+      const lp = HALLWAY_LORE_PROPS[idx];
+      if (!lp) return;
+      keys.left = false;
+      keys.right = false;
+      playRetroTone(523, 0.08, "triangle", 0.06);
+      document.getElementById("lore-badge").textContent = lp.badge;
+      document.getElementById("lore-title").textContent = lp.title;
+      document.getElementById("lore-text").textContent = lp.text;
+      const modal = document.getElementById("lore-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLoreModal() {
+      const modal = document.getElementById("lore-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // FINALE 5-QUESTION QUIZ & HISTORIAN CERTIFICATE LOGIC
+    // =========================================================================
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function openQuizModal() {
+      keys.left = false;
+      keys.right = false;
+      playRetroTone(659, 0.09, "triangle", 0.06);
+      resetQuiz();
+      const modal = document.getElementById("quiz-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeQuizModal() {
+      const modal = document.getElementById("quiz-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function resetQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      document.getElementById("quiz-question-view").classList.remove("hidden");
+      document.getElementById("quiz-certificate-view").classList.add("hidden");
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const q = CALAMBA_QUIZ[quizIndex];
+      document.getElementById("quiz-progress-label").textContent = `Question ${quizIndex + 1} of ${CALAMBA_QUIZ.length}`;
+      document.getElementById("quiz-score-label").textContent = `Score: ${quizScore} / ${CALAMBA_QUIZ.length}`;
+      document.getElementById("quiz-question-text").textContent = q.question;
+
+      const fb = document.getElementById("quiz-feedback");
+      fb.classList.add("hidden");
+      document.getElementById("quiz-next-btn").classList.add("hidden");
+
+      const list = document.getElementById("quiz-options-list");
+      list.innerHTML = q.options
+        .map(
+          (opt, idx) => `
+          <button onclick="submitQuizAnswer(${idx})" id="quiz-opt-${idx}" class="w-full text-left px-4 py-3 rounded-lg bg-[#fbf0d9] hover:bg-[#ffe9ba] border-2 border-[#8c5224] text-lg sm:text-xl font-bold text-[#261206] cursor-pointer transition">
+            ${String.fromCharCode(65 + idx)}. ${opt}
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function submitQuizAnswer(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = CALAMBA_QUIZ[quizIndex];
+      const isCorrect = selectedIdx === q.correctIndex;
+      if (isCorrect) {
+        quizScore++;
+        playRetroTone(784, 0.1, "triangle", 0.07);
+      } else {
+        playRetroTone(220, 0.14, "sawtooth", 0.05);
+      }
+
+      document.getElementById("quiz-score-label").textContent = `Score: ${quizScore} / ${CALAMBA_QUIZ.length}`;
+
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+          btn.classList.remove("bg-[#fbf0d9]", "border-[#8c5224]");
+          btn.classList.add("bg-[#dfeccf]", "border-[#2e6f40]", "text-[#1b4326]");
+        } else if (idx === selectedIdx) {
+          btn.classList.remove("bg-[#fbf0d9]", "border-[#8c5224]");
+          btn.classList.add("bg-[#f8d7da]", "border-[#8b261d]", "text-[#58151c]");
+        }
+      });
+
+      const fb = document.getElementById("quiz-feedback");
+      fb.classList.remove("hidden");
+      fb.className = `rounded-lg p-3 mb-4 text-base sm:text-lg font-bold border-2 ${
+        isCorrect
+          ? "bg-[#dfeccf] border-[#2e6f40] text-[#1b4326]"
+          : "bg-[#f8d7da] border-[#8b261d] text-[#58151c]"
+      }`;
+      fb.textContent = `${isCorrect ? "✓ Correct!" : "✕ Not quite."} ${q.explanation}`;
+
+      const nextBtn = document.getElementById("quiz-next-btn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent =
+        quizIndex === CALAMBA_QUIZ.length - 1 ? "CLAIM CERTIFICATE ★" : "NEXT QUESTION ▶";
+    }
+
+    function nextQuizQuestion() {
+      if (quizIndex < CALAMBA_QUIZ.length - 1) {
+        quizIndex++;
+        renderQuizQuestion();
+      } else {
+        document.getElementById("quiz-question-view").classList.add("hidden");
+        document.getElementById("quiz-certificate-view").classList.remove("hidden");
+        document.getElementById("cert-traveler-title").textContent =
+          PLAYER_ARCHETYPES[selectedArchetypeKey].label;
+        document.getElementById("cert-score-badge").textContent = `FINAL SCORE: ${quizScore} / ${CALAMBA_QUIZ.length} • CALAMBA HISTORIAN`;
+        playRetroTone(880, 0.14, "triangle", 0.08);
+      }
+    }
+
+    // =========================================================================
+    // ARCHIVE MODAL: GENEALOGY TREE + COMPLETE STUDY DOSSIER TABS
+    // =========================================================================
+    function switchArchiveTab(tabName) {
+      const isTree = tabName === "tree";
+      document.getElementById("archive-tab-tree").classList.toggle("hidden", !isTree);
+      document.getElementById("archive-tab-dossier").classList.toggle("hidden", isTree);
+
+      document.getElementById("tab-btn-tree").className = isTree
+        ? "pixel-btn font-pixel text-[10px] px-4 py-2 rounded"
+        : "pixel-btn-secondary font-pixel text-[10px] px-4 py-2 rounded";
+      document.getElementById("tab-btn-dossier").className = !isTree
+        ? "pixel-btn font-pixel text-[10px] px-4 py-2 rounded"
+        : "pixel-btn-secondary font-pixel text-[10px] px-4 py-2 rounded";
+    }
+
+    function openTreeModal(defaultTab = "tree") {
+      keys.left = false;
+      keys.right = false;
+      playRetroTone(659, 0.09, "triangle", 0.06);
+
+      const grid = document.getElementById("tree-siblings-grid");
+      grid.innerHTML = npcs
+        .slice(2)
+        .map(
+          (n) => `
+          <div onclick="jumpFromTree(${n.index})" class="bg-[#fbf0d9] border-2 ${
+            n.member.id === 9 ? "border-[#b8860b] ring-2 ring-[#f5cd79]" : "border-[#8c5224]"
+          } rounded-lg p-2.5 cursor-pointer hover:brightness-95 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-pixel text-[8px] text-[#7d261a]">#${String(n.member.id).padStart(2, "0")}</span>
+              <span class="text-xs font-bold ${n.visited ? "text-[#2e6f40]" : "text-[#8c5224]"}">${
+            n.visited ? "✓ Met" : "Unvisited"
+          }</span>
+            </div>
+            <div class="font-cinzel font-bold text-sm sm:text-base text-[#261206] leading-tight mt-0.5">${
+              n.member.fullName
+            }</div>
+            <div class="text-xs text-[#593116]">${n.member.nickname} • ${n.member.years}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      // Populate Complete Study Dossier (All 13 Profiles for Professor's Grading Review)
+      const dossierContainer = document.getElementById("archive-tab-dossier");
+      dossierContainer.innerHTML = FAMILY_MEMBERS.map(
+        (m) => `
+        <div class="bg-[#fbf0d9] border-2 border-[#8c5224] rounded-lg p-4">
+          <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+            <span class="font-pixel text-[9px] text-[#7d261a]">${m.orderBadge}</span>
+            <span class="font-pixel text-[9px] text-[#593116]">${m.years}</span>
+          </div>
+          <h4 class="font-cinzel text-xl font-extrabold text-[#261206]">${m.fullName} <span class="font-vt text-lg font-normal text-[#7d261a]">(${m.nickname})</span></h4>
+          <p class="text-base sm:text-lg text-[#2c180b] mt-1">${m.bio}</p>
+          <p class="text-base sm:text-lg text-[#5c1d14] font-semibold mt-1">${m.impact}</p>
+        </div>
+      `
+      ).join("");
+
+      switchArchiveTab(defaultTab);
+
+      const modal = document.getElementById("tree-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTreeModal() {
+      const modal = document.getElementById("tree-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function jumpFromTree(index) {
+      closeTreeModal();
+      player.x = npcs[index].x - 28;
+      openProfileModal(index);
+    }
+
+    function stepModalMember(delta) {
+      if (activeModalIndex === null) return;
+      const nextIdx = activeModalIndex + delta;
+      if (nextIdx >= 0 && nextIdx < FAMILY_MEMBERS.length) {
+        player.x = npcs[nextIdx].x - 28;
+        openProfileModal(nextIdx);
+      }
+    }
+
+    function toggleRosterDrawer() {
+      const drawer = document.getElementById("roster-drawer");
+      const isHidden = drawer.classList.contains("hidden");
+      if (isHidden) {
+        const grid = document.getElementById("roster-grid");
+        grid.innerHTML = npcs
+          .map(
+            (n) => `
+          <button onclick="jumpToMember(${n.index})" class="flex items-center justify-between text-left px-3.5 py-2.5 rounded-lg border-2 ${
+              n.visited ? "bg-[#dfeccf] border-[#2e6f40]" : "bg-[#fbf0d9] border-[#8c5224]"
+            } hover:brightness-95 transition cursor-pointer">
+            <div>
+              <div class="font-pixel text-[9px] text-[#7d261a]">${n.member.orderBadge}</div>
+              <div class="font-bold text-lg text-[#261206]">${n.member.fullName}</div>
+              <div class="text-sm text-[#593116]">${n.member.nickname} (${n.member.years})</div>
+            </div>
+            <span class="font-pixel text-xs px-2 py-1 rounded ${
+              n.visited ? "bg-[#2e6f40] text-white" : "bg-[#8b261d] text-white"
+            }">
+              ${n.visited ? "✓" : "?"}
+            </span>
+          </button>
+        `
+          )
+          .join("");
+        drawer.classList.remove("hidden");
+        drawer.classList.add("flex");
+      } else {
+        drawer.classList.add("hidden");
+        drawer.classList.remove("flex");
+      }
+    }
+
+    function jumpToMember(index) {
+      toggleRosterDrawer();
+      player.x = npcs[index].x - 28;
+      openProfileModal(index);
+    }
+
+    window.onload = function () {
+      renderLandingScene();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
